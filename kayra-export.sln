@@ -36,6 +36,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Files", "Solution 
 		Directory.Packages.props = Directory.Packages.props
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiGateway", "src\backend\ApiGateway\ApiGateway.csproj", "{1327E7BD-1118-4737-A65A-418271CD56F7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -90,6 +92,10 @@ Global
 		{A30F08F6-6469-431E-A13D-819A114B4DF8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A30F08F6-6469-431E-A13D-819A114B4DF8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A30F08F6-6469-431E-A13D-819A114B4DF8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1327E7BD-1118-4737-A65A-418271CD56F7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1327E7BD-1118-4737-A65A-418271CD56F7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1327E7BD-1118-4737-A65A-418271CD56F7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1327E7BD-1118-4737-A65A-418271CD56F7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{50557DDB-EB36-4D81-AA6B-CDB97232097D} = {FE2347B7-F9A6-49F1-8D5E-FC01B3DAA7B6}

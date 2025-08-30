@@ -1,0 +1,48 @@
+services:
+  # API Gateway
+  api-gateway:
+    build:
+      context: .
+      dockerfile: src/backend/ApiGateway/Dockerfile
+    ports:
+      - "5000:80"
+    depends_on:
+      - catalog-api
+      - auth-api
+      - logger-api
+    networks:
+      - kayra-network
+
+  # Catalog API
+  catalog-api:
+    build:
+      context: .
+      dockerfile: src/backend/Services/Catalog/Catalog.Api/Dockerfile
+    ports:
+      - "5001:5001"
+    networks:
+      - kayra-network
+
+  # Auth API
+  auth-api:
+    build:
+      context: .
+      dockerfile: src/backend/Services/Auth/Auth.Api/Dockerfile
+    ports:
+      - "5002:5002"
+    networks:
+      - kayra-network
+
+  # Logger API
+  logger-api:
+    build:
+      context: .
+      dockerfile: src/backend/Services/Logger/Logger.Api/Dockerfile
+    ports:
+      - "5003:5003"
+    networks:
+      - kayra-network
+
+networks:
+  kayra-network:
+    driver: bridge
