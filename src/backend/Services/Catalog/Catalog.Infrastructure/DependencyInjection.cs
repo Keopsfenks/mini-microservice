@@ -1,5 +1,7 @@
-﻿using Catalog.Domain.Database;
+﻿using Catalog.Application.Interfaces;
+using Catalog.Domain.Database;
 using Catalog.Infrastructure.Context;
+using Catalog.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,6 +34,13 @@ public static class DependencyInjection {
                           .AsImplementedInterfaces()
                           .WithScopedLifetime()
                      );
+
+        #endregion
+
+        #region RabbitMQ
+
+        services.Configure<RabbitMqOptions>(configuration.GetSection("RabbitMQ"));
+        services.AddSingleton<IEventPublisher, RabbitMqEventPublisher>();
 
         #endregion
 

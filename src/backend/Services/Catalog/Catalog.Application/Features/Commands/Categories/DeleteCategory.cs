@@ -1,8 +1,10 @@
 ﻿using System.Net;
 using Catalog.Application.Dtos;
+using Catalog.Application.Interfaces;
 using Catalog.Application.Repositories;
 using Catalog.Domain.Database;
 using Catalog.Domain.Entities;
+using Catalog.Domain.Events;
 using Mapster;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +18,8 @@ public sealed record DeleteCategoryRequest(
 
 internal sealed record DeleteCategoryHandler(
     ICatalogRepository<Category> Repository,
-    IUnitOfWork                 Database
+    IUnitOfWork                 Database,
+    IEventPublisher             EventPublisher
 ) : IRequestHandler<DeleteCategoryRequest, Result<CategoryDto>> {
     public async Task<Result<CategoryDto>> Handle(DeleteCategoryRequest request, CancellationToken cancellationToken) {
         var entity = await Repository.FirstOrDefaultAsync(x => x.Id == request.Id,
@@ -34,6 +37,15 @@ internal sealed record DeleteCategoryHandler(
 
         if (saveResult <= 0)
             return ((int)HttpStatusCode.InternalServerError, "Kategori silinirken bir hata oluştu.");
+
+        // Publish event
+        var @event = new CategoryDeletedEvent
+        {
+            CategoryId = entity.Id,
+            CategoryName = entity.Name
+        };
+
+        await EventPublisher.PublishAsync(@event, cancellationToken);
 
         CategoryDto dto = entity.Adapt<CategoryDto>();
         return dto;

@@ -1,8 +1,10 @@
 ﻿using System.Net;
 using Catalog.Application.Dtos;
+using Catalog.Application.Interfaces;
 using Catalog.Application.Repositories;
 using Catalog.Domain.Database;
 using Catalog.Domain.Entities;
+using Catalog.Domain.Events;
 using FluentValidation;
 using Mapster;
 using MediatR;
@@ -43,7 +45,8 @@ file sealed class Validator : AbstractValidator<CreateCategoryRequest> {
 
 internal sealed record CreateCategoryHandler(
     ICatalogRepository<Category> Repository,
-    IUnitOfWork Database) : IRequestHandler<CreateCategoryRequest, Result<CategoryDto>> {
+    IUnitOfWork Database,
+    IEventPublisher EventPublisher) : IRequestHandler<CreateCategoryRequest, Result<CategoryDto>> {
     public async Task<Result<CategoryDto>> Handle(CreateCategoryRequest request, CancellationToken cancellationToken) {
         var entity = await Repository.AnyAsync(
             x => x.Name == request.Name && x.ParentCategoryId == request.ParentCategoryId,
@@ -64,6 +67,16 @@ internal sealed record CreateCategoryHandler(
             return ((int)HttpStatusCode.InternalServerError, "Kategori oluşturulamadı.");
         
         await Database.SaveChangesAsync(cancellationToken);
+
+        // Publish event
+        var @event = new CategoryCreatedEvent
+        {
+            CategoryId = result.Entity.Id,
+            CategoryName = result.Entity.Name,
+            Description = result.Entity.Description
+        };
+
+        await EventPublisher.PublishAsync(@event, cancellationToken);
         
         CategoryDto dto = result.Entity.Adapt<CategoryDto>();
         return dto;

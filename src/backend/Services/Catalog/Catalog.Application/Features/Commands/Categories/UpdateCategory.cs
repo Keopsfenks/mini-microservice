@@ -1,8 +1,10 @@
 ﻿using System.Net;
 using Catalog.Application.Dtos;
+using Catalog.Application.Interfaces;
 using Catalog.Application.Repositories;
 using Catalog.Domain.Database;
 using Catalog.Domain.Entities;
+using Catalog.Domain.Events;
 using FluentValidation;
 using Mapster;
 using MediatR;
@@ -47,7 +49,8 @@ file sealed class Validator : AbstractValidator<UpdateCategoryRequest> {
 
 internal sealed class UpdateCategoryHandler(
     ICatalogRepository<Category> repository,
-    IUnitOfWork database) : IRequestHandler<UpdateCategoryRequest, Result<CategoryDto>> {
+    IUnitOfWork database,
+    IEventPublisher eventPublisher) : IRequestHandler<UpdateCategoryRequest, Result<CategoryDto>> {
     public async Task<Result<CategoryDto>> Handle(UpdateCategoryRequest request, CancellationToken cancellationToken) {
         Category? category = await repository.FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
 
@@ -67,6 +70,24 @@ internal sealed class UpdateCategoryHandler(
             return ((int)HttpStatusCode.InternalServerError, "Kategori güncellenemedi.");
 
         await database.SaveChangesAsync(cancellationToken);
+
+        // Publish event
+        var @event = new CategoryUpdatedEvent
+        {
+            CategoryId = result.Entity.Id,
+            CategoryName = result.Entity.Name,
+            Description = result.Entity.Description,
+            Changes = new Dictionary<string, object>
+            {
+                ["Name"] = request.Name ?? result.Entity.Name,
+                ["Description"] = request.Description ?? result.Entity.Description,
+                ["Color"] = request.Color ?? result.Entity.Color,
+                ["Icon"] = request.Icon ?? result.Entity.Icon,
+                ["ParentCategoryId"] = request.ParentCategoryId ?? result.Entity.ParentCategoryId
+            }
+        };
+
+        await eventPublisher.PublishAsync(@event, cancellationToken);
 
         CategoryDto dto = result.Entity.Adapt<CategoryDto>();
         return dto;

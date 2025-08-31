@@ -1,8 +1,10 @@
 ﻿using System.Net;
 using Catalog.Application.Dtos;
+using Catalog.Application.Interfaces;
 using Catalog.Application.Repositories;
 using Catalog.Domain.Database;
 using Catalog.Domain.Entities;
+using Catalog.Domain.Events;
 using FluentValidation;
 using Mapster;
 using MediatR;
@@ -52,7 +54,8 @@ file sealed class Validator : AbstractValidator<UpdateProductRequest> {
 
 internal sealed class UpdateProductHandler(
     ICatalogRepository<Product> repository,
-    IUnitOfWork database) : IRequestHandler<UpdateProductRequest, Result<ProductDto>> {
+    IUnitOfWork database,
+    IEventPublisher eventPublisher) : IRequestHandler<UpdateProductRequest, Result<ProductDto>> {
     public async Task<Result<ProductDto>> Handle(UpdateProductRequest request, CancellationToken cancellationToken) {
         Product? product = await repository.FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
 
@@ -80,6 +83,28 @@ internal sealed class UpdateProductHandler(
             return ((int)HttpStatusCode.InternalServerError, "Ürün güncellenemedi.");
 
         await database.SaveChangesAsync(cancellationToken);
+
+        // Publish event
+        var @event = new ProductUpdatedEvent
+        {
+            ProductId = result.Entity.Id,
+            ProductName = result.Entity.Name,
+            CategoryId = result.Entity.CategoryId,
+            BasePrice = result.Entity.BasePrice,
+            Brand = result.Entity.Brand,
+            Barcode = result.Entity.Barcode,
+            Changes = new Dictionary<string, object>
+            {
+                ["Name"] = request.Name ?? result.Entity.Name,
+                ["Description"] = request.Description ?? result.Entity.Description,
+                ["CategoryId"] = request.CategoryId ?? result.Entity.CategoryId,
+                ["BasePrice"] = request.BasePrice ?? result.Entity.BasePrice,
+                ["Brand"] = request.Brand ?? result.Entity.Brand,
+                ["Barcode"] = request.Barcode ?? result.Entity.Barcode
+            }
+        };
+
+        await eventPublisher.PublishAsync(@event, cancellationToken);
 
         ProductDto dto = result.Entity.Adapt<ProductDto>();
         return dto;

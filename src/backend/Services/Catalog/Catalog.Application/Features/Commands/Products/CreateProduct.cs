@@ -1,8 +1,10 @@
 ﻿using System.Net;
 using Catalog.Application.Dtos;
+using Catalog.Application.Interfaces;
 using Catalog.Application.Repositories;
 using Catalog.Domain.Database;
 using Catalog.Domain.Entities;
+using Catalog.Domain.Events;
 using FluentValidation;
 using Mapster;
 using MediatR;
@@ -49,7 +51,8 @@ file sealed class Validator : AbstractValidator<CreateProductRequest> {
 
 internal sealed record CreateProductHandler(
     ICatalogRepository<Product> Repository,
-    IUnitOfWork                Database
+    IUnitOfWork                Database,
+    IEventPublisher            EventPublisher
 ) : IRequestHandler<CreateProductRequest, Result<ProductDto>> {
     public async Task<Result<ProductDto>> Handle(CreateProductRequest request, CancellationToken cancellationToken) {
         var entity = await Repository.AnyAsync(
@@ -77,6 +80,19 @@ internal sealed record CreateProductHandler(
             return ((int)HttpStatusCode.InternalServerError, "Ürün oluşturulamadı.");
 
         await Database.SaveChangesAsync(cancellationToken);
+
+        // Publish event
+        var @event = new ProductCreatedEvent
+        {
+            ProductId = result.Entity.Id,
+            ProductName = result.Entity.Name,
+            CategoryId = result.Entity.CategoryId,
+            BasePrice = result.Entity.BasePrice,
+            Brand = result.Entity.Brand,
+            Barcode = result.Entity.Barcode
+        };
+
+        await EventPublisher.PublishAsync(@event, cancellationToken);
 
         ProductDto dto = result.Entity.Adapt<ProductDto>();
         return dto;
