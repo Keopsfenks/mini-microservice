@@ -5,7 +5,7 @@ namespace Catalog.Application.Repositories;
 
 
 /// <summary>
-/// Genel repository arayüzü, temel CRUD işlemlerini tanımlar.
+/// Generic repository for catalog entities
 /// </summary>
 /// <typeparam name="TEntity"></typeparam>
 public interface ICatalogRepository<TEntity> where TEntity : class {

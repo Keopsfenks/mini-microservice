@@ -4,7 +4,7 @@ namespace Catalog.Api.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class CatalogController : ControllerBase
+public class HealthController : ControllerBase
 {
     [HttpGet]
     public IActionResult Get()

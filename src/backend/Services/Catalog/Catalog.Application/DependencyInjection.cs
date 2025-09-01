@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using Catalog.Application.Behaviors;
+using Catalog.Application.Extensions;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Catalog.Application;
 
 /// <summary>
-/// Aplication katmanı için bağımlılık enjeksiyon uzantı metotları.
+/// Dependency injection for the application layer
 /// </summary>
 public static class DependencyInjection {
     public static IServiceCollection AddApplication(this IServiceCollection services) {
@@ -17,6 +18,7 @@ public static class DependencyInjection {
                                 cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
                                 cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(PerformanceBehaviour<,>));
                             });
+        services.AddMapster();
 
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
 

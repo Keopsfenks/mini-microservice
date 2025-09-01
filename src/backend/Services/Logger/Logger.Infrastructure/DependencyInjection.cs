@@ -21,12 +21,13 @@ public static class DependencyInjection {
         services.Configure<ElasticsearchOptions>(configuration.GetSection("ElasticsearchOptions"));
         services.Configure<SeqOptions>(configuration.GetSection("SeqOptions"));
         services.Configure<LoggingOptions>(configuration.GetSection("LoggingOptions"));
-        services.Configure<RabbitMqConsumerOptions>(configuration.GetSection("RabbitMQ"));
+        services.Configure<RabbitMqOptions>(configuration.GetSection("RabbitMQ"));
 
         var databaseOptions      = configuration.GetSection("DatabaseOptions").Get<DatabaseOptions>();
         var elasticsearchOptions = configuration.GetSection("ElasticsearchOptions").Get<ElasticsearchOptions>();
         var seqOptions           = configuration.GetSection("SeqOptions").Get<SeqOptions>();
         var loggingOptions       = configuration.GetSection("LoggingOptions").Get<LoggingOptions>();
+        var rabbitmqoptions      = configuration.GetSection("RabbitMQ").Get<DatabaseOptions>();
 
         services.AddDbContext<LoggerDbContext>(options => {
                                                    options.UseNpgsql(databaseOptions?.ConnectionString ??
@@ -63,14 +64,14 @@ public static class DependencyInjection {
 
         if (elasticsearchOptions != null && !string.IsNullOrEmpty(elasticsearchOptions.Url)) {
             loggerConfiguration.WriteTo.Elasticsearch(new ElasticsearchSinkOptions(new Uri(elasticsearchOptions.Url)) {
-                                                                                                                          AutoRegisterTemplate
-                                                                                                                              = elasticsearchOptions.AutoRegisterTemplate,
-                                                                                                                          AutoRegisterTemplateVersion
-                                                                                                                              = AutoRegisterTemplateVersion.ESv7,
-                                                                                                                          IndexFormat      = elasticsearchOptions.IndexFormat,
-                                                                                                                          NumberOfShards   = elasticsearchOptions.NumberOfShards,
-                                                                                                                          NumberOfReplicas = elasticsearchOptions.NumberOfReplicas
-                                                                                                                      });
+                                                              AutoRegisterTemplate
+                                                                  = elasticsearchOptions.AutoRegisterTemplate,
+                                                              AutoRegisterTemplateVersion
+                                                                  = AutoRegisterTemplateVersion.ESv7,
+                                                              IndexFormat      = elasticsearchOptions.IndexFormat,
+                                                              NumberOfShards   = elasticsearchOptions.NumberOfShards,
+                                                              NumberOfReplicas = elasticsearchOptions.NumberOfReplicas
+                                                          });
         }
 
         if (seqOptions != null && !string.IsNullOrEmpty(seqOptions.Url)) {

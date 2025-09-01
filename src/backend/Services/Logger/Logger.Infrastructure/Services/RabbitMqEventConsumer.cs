@@ -3,6 +3,7 @@ using System.Text.Json;
 using Logger.Application.Features.Commands.CreateLogEntry;
 using Logger.Domain.Events;
 using Logger.Domain.Enums;
+using Logger.Infrastructure.Options;
 using MediatR;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -13,27 +14,16 @@ using LogLevel = Logger.Domain.Enums.LogLevel;
 
 namespace Logger.Infrastructure.Services;
 
-public class RabbitMqConsumerOptions {
-    public string HostName     { get; set; } = "rabbitmq";
-    public int    Port         { get; set; } = 5672;
-    public string UserName     { get; set; } = "admin";
-    public string Password     { get; set; } = "admin123";
-    public string VirtualHost  { get; set; } = "/";
-    public string ExchangeName { get; set; } = "catalog.events";
-    public string QueueName    { get; set; } = "logger.events";
-    public string RoutingKey   { get; set; } = "catalog.event";
-}
-
 public class RabbitMqEventConsumer : BackgroundService {
     private readonly IConnection                    _connection;
     private readonly IModel                         _channel;
     private readonly ILogger<RabbitMqEventConsumer> _logger;
     private readonly IMediator                      _mediator;
-    private readonly RabbitMqConsumerOptions        _options;
+    private readonly RabbitMqOptions                _options;
 
-    public RabbitMqEventConsumer(IOptions<RabbitMqConsumerOptions> options,
-                                 ILogger<RabbitMqEventConsumer>    logger,
-                                 IMediator                         mediator
+    public RabbitMqEventConsumer(IOptions<RabbitMqOptions>      options,
+                                 ILogger<RabbitMqEventConsumer> logger,
+                                 IMediator                      mediator
     ) {
         _options  = options.Value;
         _logger   = logger;

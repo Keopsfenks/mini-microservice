@@ -8,10 +8,12 @@ public sealed class UnhandledExceptionBehaviour<TRequest, TResponse>(
 )
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : class, IRequest<TResponse> {
+
     public async Task<TResponse> Handle(TRequest                          request,
                                         RequestHandlerDelegate<TResponse> next,
                                         CancellationToken                 cancellationToken
     ) {
+
         try {
             return await next();
         }

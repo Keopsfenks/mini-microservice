@@ -2,6 +2,7 @@
 using Catalog.Application.Features.Commands.Variants;
 using Catalog.Application.Features.Queries.Products;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TS.Result;
 
@@ -20,7 +21,9 @@ public static class VariantModule {
                       ) => {
                           var response = await sender.Send(request, cancellationToken);
                           return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-                      }).Produces<Result<VariantDto>>();
+                      })
+            .RequireAuthorization("CreatePolicy")
+            .Produces<Result<VariantDto>>();
 
         group.MapGet(string.Empty,
                      async ([FromServices] ISender sender, CancellationToken cancellationToken) => {
@@ -28,7 +31,9 @@ public static class VariantModule {
 
                          var response = await sender.Send(request, cancellationToken);
                          return Results.Ok(response);
-                     }).Produces<IQueryable<VariantDto>>();
+                     })
+            .RequireAuthorization("GetPolicy")
+            .Produces<IQueryable<VariantDto>>();
 
         #endregion
 
@@ -43,8 +48,10 @@ public static class VariantModule {
                          request = request with { VariantId = id };
                          var response = await sender.Send(request, cancellationToken);
                          return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-                     }).Produces<Result<VariantDto>>();
+                     })
+            .RequireAuthorization("UpdatePolicy")
+            .Produces<Result<VariantDto>>();
 
         #endregion
     }
-} 
+}

@@ -9,6 +9,7 @@ public class PerformanceBehaviour<TRequest, TResponse>(
 )
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : class, IRequest<TResponse> {
+
     private readonly Stopwatch _timer = new();
 
     public async Task<TResponse> Handle(TRequest                          request,

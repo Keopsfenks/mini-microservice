@@ -1,23 +1,13 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 using Catalog.Application.Interfaces;
 using Catalog.Domain.Events;
+using Catalog.Infrastructure.Options;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
 
 namespace Catalog.Infrastructure.Services;
-
-public class RabbitMqOptions {
-    public string HostName     { get; set; } = "rabbitmq";
-    public int    Port         { get; set; } = 5672;
-    public string UserName     { get; set; } = "admin";
-    public string Password     { get; set; } = "admin123";
-    public string VirtualHost  { get; set; } = "/";
-    public string ExchangeName { get; set; } = "catalog.events";
-    public string QueueName    { get; set; } = "logger.events";
-    public string RoutingKey   { get; set; } = "catalog.event";
-}
 
 public class RabbitMqEventPublisher : IEventPublisher, IDisposable {
     private readonly IConnection                     _connection;
@@ -72,9 +62,9 @@ public class RabbitMqEventPublisher : IEventPublisher, IDisposable {
         where TEvent : CatalogEvent {
         try {
             var message = JsonSerializer.Serialize(@event, new JsonSerializerOptions {
-                                                               PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                                                               WriteIndented        = true
-                                                           });
+                                                                   PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                                                                   WriteIndented        = true
+                                                               });
 
             var body = Encoding.UTF8.GetBytes(message);
 

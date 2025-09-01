@@ -2,6 +2,7 @@
 using Catalog.Application.Features.Commands.Categories;
 using Catalog.Application.Features.Queries.Categories;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TS.Result;
 
@@ -20,7 +21,9 @@ public static class CategoryModule {
                       ) => {
                           var response = await sender.Send(request, cancellationToken);
                           return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-                      }).Produces<Result<CategoryDto>>();
+                      })
+            .RequireAuthorization("CreatePolicy")
+            .Produces<Result<CategoryDto>>();
 
         group.MapPut("{id:guid}",
                      async ([FromServices] ISender    sender,
@@ -31,7 +34,9 @@ public static class CategoryModule {
                          request = request with { Id = id };
                          var response = await sender.Send(request, cancellationToken);
                          return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-                     }).Produces<Result<CategoryDto>>();
+                     })
+            .RequireAuthorization("UpdatePolicy")
+            .Produces<Result<CategoryDto>>();
 
         group.MapDelete("{id:guid}",
                         async ([FromServices] ISender sender, Guid id, CancellationToken cancellationToken) => {
@@ -39,7 +44,9 @@ public static class CategoryModule {
 
                             var response = await sender.Send(request, cancellationToken);
                             return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-                        }).Produces<Result<CategoryDto>>();
+                        })
+            .RequireAuthorization("DeletePolicy")
+            .Produces<Result<CategoryDto>>();
 
         group.MapGet("{id:guid}",
                      async ([FromServices] ISender sender, Guid id, CancellationToken cancellationToken) => {
@@ -47,7 +54,9 @@ public static class CategoryModule {
 
                          var response = await sender.Send(request, cancellationToken);
                          return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
-                     }).Produces<Result<CategoryDto>>();
+                     })
+            .RequireAuthorization("GetPolicy")
+            .Produces<Result<CategoryDto>>();
 
         group.MapGet(string.Empty,
                      async ([FromServices] ISender sender, CancellationToken cancellationToken) => {
@@ -55,8 +64,10 @@ public static class CategoryModule {
 
                          var response = await sender.Send(request, cancellationToken);
                          return Results.Ok(response);
-                     }).Produces<IQueryable<CategoryDto>>();
+                     })
+            .RequireAuthorization("GetPolicy")
+            .Produces<IQueryable<CategoryDto>>();
 
         #endregion
     }
-} 
+}

@@ -39,8 +39,11 @@ app.MapOpenApi();
 
 app.MapScalarApiReference();
 
-
 app.AddMiddlewares();
+
+// Authentication ve Authorization middleware'lerini ekle
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers().RequireRateLimiting("fixed").RequireAuthorization();
 
