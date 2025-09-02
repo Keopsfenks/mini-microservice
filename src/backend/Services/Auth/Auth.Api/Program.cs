@@ -1,13 +1,14 @@
 using Auth.Api.Installers;
 using Auth.Api.Modules;
+using Auth.Infrastructure.Services;
 using Scalar.AspNetCore;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
 Log.Logger = new LoggerConfiguration()
-    .WriteTo.Console() 
-    .WriteTo.File("logs/auth-.log", rollingInterval: RollingInterval.Day)
+    .WriteTo.Console()  // Konsola log yaz
+    .WriteTo.File("logs/catalog-.log", rollingInterval: RollingInterval.Day)
     .CreateLogger();
 
 builder.Host.UseSerilog();
@@ -35,11 +36,22 @@ app.Lifetime.ApplicationStopped.Register(() => Log.Information("Uygulama Durduru
 
 app.UseSerilogRequestLogging();
 
+// Seed roles and policies
+using (var scope = app.Services.CreateScope())
+{
+    var seeder = scope.ServiceProvider.GetRequiredService<IRoleAndPolicySeeder>();
+    await seeder.SeedAsync();
+}
+
 app.MapOpenApi();
 
 app.MapScalarApiReference();
 
 app.AddMiddlewares();
+
+// Authentication ve Authorization middleware'lerini ekle
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers().RequireRateLimiting("fixed").RequireAuthorization();
 

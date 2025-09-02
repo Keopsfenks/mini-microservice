@@ -3,8 +3,9 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Auth.Application.Repositories;
 
+
 /// <summary>
-/// Genel repository arayüzü, temel CRUD işlemlerini tanımlar.
+/// Generic repository for catalog entities
 /// </summary>
 /// <typeparam name="TEntity"></typeparam>
 public interface IAuthRepository<TEntity> where TEntity : class {

@@ -34,7 +34,7 @@ public static class DependencyInjection {
                                                 });
 
 
-        services.AddScoped<IUnitOfWork, CatalogDbContext>();
+        services.AddScoped<IUnitOfWork>(srv => srv.GetRequiredService<CatalogDbContext>());
 
         #endregion
 

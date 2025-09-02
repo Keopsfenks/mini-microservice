@@ -1,18 +1,17 @@
-﻿using Auth.Application.Repositories;
-using Auth.Infrastructure.Context;
-
-namespace Auth.Infrastructure.Repositories;
-
-using System.Linq.Expressions;
-using Domain.Abstractions;
+﻿using System.Linq.Expressions;
+using Auth.Application.Repositories;
+using Auth.Domain.Abstractions;
+using Auth.Infrastructure.Contexts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+
+namespace Auth.Infrastructure.Repositories;
 
 /// <summary>
 /// Ortak repository işlemlerini sağlayan sınıf.
 /// </summary>
 /// <typeparam name="TEntity"></typeparam>
-public sealed class AuthRepository<TEntity> : IAuthRepository<TEntity> where TEntity : class {
+public sealed class AuthRepository<TEntity> : IAuthRepository<TEntity> where TEntity : Entity {
     private DbSet<TEntity> Entity { get; init; }
 
     public AuthRepository(AuthDbContext context) {
@@ -61,9 +60,10 @@ public sealed class AuthRepository<TEntity> : IAuthRepository<TEntity> where TEn
     }
 
     public async Task<EntityEntry<TEntity>> DeleteByIdAsync(string id) {
-        // This method requires Entity base class with string Id, so we'll throw for now
-        // or implement a different approach if needed
-        throw new NotImplementedException("DeleteByIdAsync is not supported for generic entities without Entity base class");
+        TEntity entity = await Entity.FindAsync(id);
+        var     result = Entity.Remove(entity);
+
+        return result;
     }
 
     public void DeleteRange(ICollection<TEntity> entities) {
@@ -105,7 +105,20 @@ public sealed class AuthRepository<TEntity> : IAuthRepository<TEntity> where TEn
         return entity;
     }
 
+    public async Task<TEntity> GetByIdAsync(Guid              id,
+                                            CancellationToken cancellationToken = default,
+                                            bool              isTrackingActive  = true
+    ) {
+        TEntity entity;
+        if (isTrackingActive) {
+            entity = await Entity.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        }
+        else {
+            entity = await Entity.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        }
 
+        return entity;
+    }
 
 
     public TEntity GetByExpressionWithTracking(Expression<Func<TEntity, bool>> expression) {
@@ -145,11 +158,7 @@ public sealed class AuthRepository<TEntity> : IAuthRepository<TEntity> where TEn
     }
 
     public EntityEntry<TEntity> SoftDelete(TEntity entity) {
-        // Check if entity has IsDeleted property
-        var isDeletedProperty = entity.GetType().GetProperty("IsDeleted");
-        if (isDeletedProperty != null) {
-            isDeletedProperty.SetValue(entity, true);
-        }
+        entity.GetType().GetProperty("IsDeleted")?.SetValue(entity, true);
 
         var result = Entity.Update(entity);
 
@@ -175,9 +184,7 @@ public sealed class AuthRepository<TEntity> : IAuthRepository<TEntity> where TEn
     public IQueryable<KeyValuePair<bool, int>> CountBy(Expression<Func<TEntity, bool>> expression,
                                                        CancellationToken               cancellationToken = default
     ) {
-        // This method requires Entity base class, so we'll return empty for now
-        // or implement a different approach if needed
-        return Enumerable.Empty<KeyValuePair<bool, int>>().AsQueryable();
+        return Entity.CountBy(expression);
     }
 
     public TEntity First(Expression<Func<TEntity, bool>> expression, bool isTrackingActive = true) {

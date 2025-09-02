@@ -2,55 +2,78 @@ version: '3.9'
 
 services:
   # API Gateway
-#  api-gateway:
-#    build:
-#      context: .
-#      dockerfile: src/backend/ApiGateway/Dockerfile
-#    ports:
-#      - "5000:80"
-#    depends_on:
-#      - catalog-api
-#      - auth-api
-#      - logger-api
-#      - seq
-#    networks:
-#      - mulakat-network
-#
-#  # Catalog API
-#  catalog-api:
-#    build:
-#      context: .
-#      dockerfile: src/backend/Services/Catalog/Catalog.Api/Dockerfile
-#    ports:
-#      - "5001:5001"
-#    depends_on:
-#      - rabbitmq
-#    networks:
-#      - mulakat-network
-#
-#  # Auth API
-#  auth-api:
-#    build:
-#      context: .
-#      dockerfile: src/backend/Services/Auth/Auth.Api/Dockerfile
-#    ports:
-#      - "5002:5002"
-#    networks:
-#      - mulakat-network
-#
-#  # Logger API
-#  logger-api:
-#    build:
-#      context: .
-#      dockerfile: src/backend/Services/Logger/Logger.Api/Dockerfile
-#    ports:
-#      - "5003:5003"
-#    networks:
-#      - mulakat-network
-#    depends_on:
-#      - seq
-#      - elasticsearch
-#      - rabbitmq
+  api-gateway:
+    build:
+      context: .
+      dockerfile: src/backend/ApiGateway/Dockerfile
+    ports:
+      - "5000:80"
+    depends_on:
+      catalog-api:
+        condition: service_healthy
+      auth-api:
+        condition: service_healthy
+      logger-api:
+        condition: service_healthy
+      seq:
+        condition: service_healthy
+    networks:
+      - mulakat-network
+
+  # Catalog API
+  catalog-api:
+    build:
+      context: .
+      dockerfile: src/backend/Services/Catalog/Catalog.Api/Dockerfile
+    ports:
+      - "5002:5002"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - mulakat-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5002/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Auth API
+  auth-api:
+    build:
+      context: .
+      dockerfile: src/backend/Services/Auth/Auth.Api/Dockerfile
+    ports:
+      - "5001:5001"
+    networks:
+      - mulakat-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Logger API
+  logger-api:
+    build:
+      context: .
+      dockerfile: src/backend/Services/Logger/Logger.Api/Dockerfile
+    ports:
+      - "5003:5003"
+    networks:
+      - mulakat-network
+    depends_on:
+      seq:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5003/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # PostgreSQL
   postgres:
@@ -66,6 +89,11 @@ services:
       - postgres_data:/var/lib/postgresql/data
     networks:
       - mulakat-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # Redis Cache
   redis:
@@ -78,22 +106,11 @@ services:
       - redis_data:/data
     networks:
       - mulakat-network
-
-#  # MongoDB
-#  mongodb:
-#    image: mongo:7
-#    container_name: my_mongodb
-#    restart: unless-stopped
-#    environment:
-#      MONGO_INITDB_ROOT_USERNAME: mongo_user
-#      MONGO_INITDB_ROOT_PASSWORD: mongo_pass123
-#      MONGO_INITDB_DATABASE: mulakat_db
-#    ports:
-#      - "27017:27017"
-#    volumes:
-#      - mongo_data:/data/db
-#    networks:
-#      - mulakat-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # SEQ Logging
   seq:
@@ -103,10 +120,16 @@ services:
       - "5341:80"
     environment:
       ACCEPT_EULA: "Y"
+      SEQ_FIRSTRUN_ADMINPASSWORD: "Admin123!"  # buraya güçlü bir parola koy
     volumes:
       - seq_data:/data
     networks:
       - mulakat-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # RabbitMQ
   rabbitmq:
@@ -123,6 +146,11 @@ services:
       - rabbitmq_data:/var/lib/rabbitmq
     networks:
       - mulakat-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # Elasticsearch
   elasticsearch:
@@ -136,6 +164,11 @@ services:
       - elasticsearch_data:/usr/share/elasticsearch/data
     networks:
       - mulakat-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9200/_cluster/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # Kibana
   kibana:
@@ -143,9 +176,15 @@ services:
     ports:
       - "5601:5601"
     depends_on:
-      - elasticsearch
+      elasticsearch:
+        condition: service_healthy
     networks:
       - mulakat-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5601/api/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
 volumes:
   postgres_data:

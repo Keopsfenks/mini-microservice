@@ -53,14 +53,26 @@ public sealed class CatalogDbContext : DbContext, IUnitOfWork {
                 .Value;
 
         Guid userId = Guid.Parse(userIdString);
-
-
+        
+        var username = httpContextAccessor
+            .HttpContext!
+            .User
+            .Claims
+            .FirstOrDefault(p => p.Type == ClaimTypes.GivenName)?
+            .Value;
+        
+        if (string.IsNullOrEmpty(username)) {
+            username = "System";
+        }
+        
         foreach (var entry in entries) {
             if (entry.State == EntityState.Added) {
                 entry.Property(p => p.CreateAt)
                     .CurrentValue = DateTimeOffset.UtcNow;
                 entry.Property(p => p.CreateUserId)
                     .CurrentValue = userId;
+                entry.Property(p => p.CreateUserName)
+                    .CurrentValue = username;
             }
 
             if (entry.State == EntityState.Modified) {
@@ -75,6 +87,8 @@ public sealed class CatalogDbContext : DbContext, IUnitOfWork {
                         .CurrentValue = DateTimeOffset.UtcNow;
                     entry.Property(p => p.UpdateUserId)
                         .CurrentValue = userId;
+                    entry.Property(p => p.UpdateUserName)
+                        .CurrentValue = username;
                 }
             }
 

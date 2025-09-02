@@ -3,10 +3,10 @@ using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
 // Add services
 builder.Services.AddInternalServices(builder.Configuration);
 builder.Services.AddExternalServices();
+builder.Services.AddSerilogConfiguration(builder.Configuration);
 builder.Host.UseSerilog();
 
 var app = builder.Build();

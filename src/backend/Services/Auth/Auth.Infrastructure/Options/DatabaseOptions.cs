@@ -1,4 +1,4 @@
-namespace Auth.Infrastructure.Options;
+﻿namespace Auth.Infrastructure.Options;
 
 /// <summary>
 /// Database configuration options

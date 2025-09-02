@@ -1,6 +1,6 @@
 ﻿{
   "sdk": {
-    "version": "net8.0",
+    "version": "net9.0",
     "rollForward": "latestFeature",
     "allowPrerelease": false
   }

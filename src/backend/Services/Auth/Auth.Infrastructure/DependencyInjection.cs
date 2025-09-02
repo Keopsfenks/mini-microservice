@@ -1,8 +1,10 @@
 using System.Text;
-using Auth.Domain.Databases;
+using Auth.Application.Repositories;
+using Auth.Domain.Database;
 using Auth.Domain.Entities;
-using Auth.Infrastructure.Context;
+using Auth.Infrastructure.Contexts;
 using Auth.Infrastructure.Options;
+using Auth.Infrastructure.Repositories;
 using Auth.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -32,8 +34,7 @@ public static class DependencyInjection {
                                              });
 
 
-        services.AddScoped<IUnitOfWork, AuthDbContext>();
-
+        services.AddScoped<IUnitOfWork>(srv => srv.GetRequiredService<AuthDbContext>());
         #endregion
 
 
@@ -114,10 +115,6 @@ public static class DependencyInjection {
                           .AsImplementedInterfaces()
                           .WithScopedLifetime()
                      );
-
-        // Register seeder
-        services.AddScoped<RoleAndPolicySeeder>();
-
         #endregion
 
         return services;

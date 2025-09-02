@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Logger.Infrastructure.Migrations
 {
     [DbContext(typeof(LoggerDbContext))]
-    [Migration("20250901022822_Initial")]
+    [Migration("20250902024849_Initial")]
     partial class Initial
     {
         /// <inheritdoc />

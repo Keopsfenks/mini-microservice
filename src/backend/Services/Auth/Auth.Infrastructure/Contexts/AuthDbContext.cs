@@ -1,43 +1,41 @@
 using System.Security.Claims;
 using Auth.Domain.Abstractions;
-using Auth.Domain.Databases;
+using Auth.Domain.Database;
 using Auth.Domain.Entities;
-using Auth.Infrastructure.Configurations;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-namespace Auth.Infrastructure.Context;
+namespace Auth.Infrastructure.Contexts;
 
 /// <summary>
 /// Ana veritabanı bağlamını temsil eder.
 /// </summary>
 public sealed class AuthDbContext : IdentityDbContext<User, Role, Guid>, IUnitOfWork {
-    public AuthDbContext(DbContextOptions<AuthDbContext> options)
+    public AuthDbContext(DbContextOptions options)
         : base(options) { }
-
-
-    #region Models
-
-    public DbSet<Session>  Sessions  { get; set; } = null!;
-    public DbSet<Policy>   Policies  { get; set; } = null!;
-    public DbSet<UserRole> UserRoles { get; set; } = null!;
+    public DbSet<Session> Sessions { get; set; } = default!;
+    #region ModelCreating
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) {
         base.OnModelCreating(modelBuilder);
 
-        // Ignore default Identity tables we don't need
-        modelBuilder.Ignore<IdentityUserClaim<Guid>>();
-        modelBuilder.Ignore<IdentityRoleClaim<Guid>>();
-        modelBuilder.Ignore<IdentityUserToken<Guid>>();
-        modelBuilder.Ignore<IdentityUserLogin<Guid>>();
-        modelBuilder.Ignore<IdentityUserRole<Guid>>();
-
-        // Apply all configurations
-        modelBuilder.ApplyConfiguration(new PolicyConfiguration());
-        modelBuilder.ApplyConfiguration(new UserRoleConfiguration());
-        modelBuilder.ApplyConfiguration(new SessionConfiguration());
+        modelBuilder.Entity<Session>(entity => {
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.RefreshToken).IsRequired().HasMaxLength(512);
+            entity.Property(s => s.IpAddress).HasMaxLength(45);
+            entity.Property(s => s.UserAgent).HasMaxLength(1000);
+            entity.Property(s => s.RevokedReason).HasMaxLength(500);
+            
+            entity.HasOne(s => s.User)
+                  .WithMany(u => u.Sessions)
+                  .HasForeignKey(s => s.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+                  
+            entity.HasIndex(s => s.RefreshToken).IsUnique();
+            entity.HasIndex(s => s.UserId);
+            entity.HasIndex(s => new { s.UserId, s.IsRevoked });
+        });
     }
 
     #endregion
@@ -48,38 +46,20 @@ public sealed class AuthDbContext : IdentityDbContext<User, Role, Guid>, IUnitOf
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) {
         var entries = ChangeTracker.Entries<Entity>();
 
-        HttpContextAccessor httpContextAccessor = new();
-        string? userIdString =
-            httpContextAccessor
-                .HttpContext!
-                .User
-                .Claims
-                .First(p => p.Type == ClaimTypes.NameIdentifier)!
-                .Value;
-
-        Guid userId = Guid.Parse(userIdString);
-
-
         foreach (var entry in entries) {
             if (entry.State == EntityState.Added) {
                 entry.Property(p => p.CreateAt)
                     .CurrentValue = DateTimeOffset.UtcNow;
-                entry.Property(p => p.CreateUserId)
-                    .CurrentValue = userId;
             }
 
             if (entry.State == EntityState.Modified) {
                 if (entry.Property(p => p.IsDeleted).CurrentValue == true) {
                     entry.Property(p => p.DeleteAt)
                         .CurrentValue = DateTimeOffset.UtcNow;
-                    entry.Property(p => p.DeleteUserId)
-                        .CurrentValue = userId;
                 }
                 else {
                     entry.Property(p => p.UpdateAt)
                         .CurrentValue = DateTimeOffset.UtcNow;
-                    entry.Property(p => p.UpdateUserId)
-                        .CurrentValue = userId;
                 }
             }
 

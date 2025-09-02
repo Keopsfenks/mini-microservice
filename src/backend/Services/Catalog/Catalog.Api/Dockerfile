@@ -1,10 +1,13 @@
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
 WORKDIR /app
-EXPOSE 5001
+EXPOSE 5002
 
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY ["src/backend/Services/Catalog/Catalog.Api/Catalog.Api.csproj", "src/backend/Services/Catalog/Catalog.Api/"]
+COPY ["src/backend/Services/Catalog/Catalog.Application/Catalog.Application.csproj", "src/backend/Services/Catalog/Catalog.Application/"]
+COPY ["src/backend/Services/Catalog/Catalog.Domain/Catalog.Domain.csproj", "src/backend/Services/Catalog/Catalog.Domain/"]
+COPY ["src/backend/Services/Catalog/Catalog.Infrastructure/Catalog.Infrastructure.csproj", "src/backend/Services/Catalog/Catalog.Infrastructure/"]
 RUN dotnet restore "src/backend/Services/Catalog/Catalog.Api/Catalog.Api.csproj"
 COPY . .
 WORKDIR "/src/src/backend/Services/Catalog/Catalog.Api"
