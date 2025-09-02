@@ -1,4 +1,5 @@
-﻿using System.Text;
+using System.Text;
+using Catalog.Application.Interfaces;
 using Catalog.Domain.Database;
 using Catalog.Infrastructure.Context;
 using Catalog.Infrastructure.Options;
@@ -95,6 +96,9 @@ public static class DependencyInjection {
                           .AsImplementedInterfaces()
                           .WithScopedLifetime()
                      );
+
+        // RabbitMQ Log Publisher'ı singleton olarak kaydet
+        services.AddSingleton<ILogEventPublisher, Services.LogEventPublisher>();
 
         #endregion
 

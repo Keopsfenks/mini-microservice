@@ -1,13 +1,24 @@
 using Catalog.Api.Installers;
 using Catalog.Api.Modules;
+using Catalog.Application.Interfaces;
+using Catalog.Infrastructure.Logging;
 using Scalar.AspNetCore;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Önce servisleri kaydet
+builder.Services.AddInternalServices(builder.Configuration);
+builder.Services.AddExternalServices();
+
+// ServiceProvider'ı al
+var serviceProvider   = builder.Services.BuildServiceProvider();
+var logEventPublisher = serviceProvider.GetRequiredService<ILogEventPublisher>();
+
 Log.Logger = new LoggerConfiguration()
-    .WriteTo.Console()  // Konsola log yaz
+    .WriteTo.Console()
     .WriteTo.File("logs/catalog-.log", rollingInterval: RollingInterval.Day)
+    .WriteTo.RabbitMq(logEventPublisher)
     .CreateLogger();
 
 builder.Host.UseSerilog();
@@ -22,9 +33,6 @@ builder.Configuration
     .AddJsonFile($"appsettings.{environment}.json", optional: true,  reloadOnChange: true)
     .AddEnvironmentVariables();
 
-builder.Services.AddInternalServices(builder.Configuration);
-
-builder.Services.AddExternalServices();
 
 var app = builder.Build();
 

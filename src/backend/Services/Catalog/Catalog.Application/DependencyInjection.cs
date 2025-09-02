@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using Catalog.Application.Behaviors;
 using Catalog.Application.Extensions;
 using FluentValidation;

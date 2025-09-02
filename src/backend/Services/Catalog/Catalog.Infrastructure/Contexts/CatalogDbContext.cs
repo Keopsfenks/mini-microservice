@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Catalog.Domain.Abstractions;
 using Catalog.Domain.Database;
 using Catalog.Domain.Entities;

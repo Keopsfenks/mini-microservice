@@ -3,7 +3,6 @@ using Auth.Application.Repositories;
 using Auth.Application.Services;
 using Auth.Domain.Database;
 using Auth.Domain.Entities;
-using Catalog.Infrastructure.Options;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -22,7 +21,6 @@ public sealed record LoginRequest(
 
 internal sealed record LoginHandler : IRequestHandler<LoginRequest, Result<LoginResponseDto>> {
     private readonly UserManager<User>        _userManager;
-    private readonly JwtOptions               _jwtOptions;
     private readonly SignInManager<User>      _signInManager;
     private readonly IJwtTokenService         _jwtTokenService;
     private readonly IUnitOfWork              _unitOfWork;
@@ -36,7 +34,6 @@ internal sealed record LoginHandler : IRequestHandler<LoginRequest, Result<Login
                         IUnitOfWork              unitOfWork,
                         ILogger<LoginHandler>    logger,
                         IHttpContextAccessor     httpContextAccessor,
-                        IOptions<JwtOptions>     jwtOptions,
                         IAuthRepository<Session> sessionRepository
     ) {
         _userManager         = userManager;
@@ -46,7 +43,6 @@ internal sealed record LoginHandler : IRequestHandler<LoginRequest, Result<Login
         _logger              = logger;
         _httpContextAccessor = httpContextAccessor;
         _sessionRepository   = sessionRepository;
-        _jwtOptions          = jwtOptions.Value;
     }
 
     public async Task<Result<LoginResponseDto>> Handle(LoginRequest request, CancellationToken cancellationToken) {
@@ -79,22 +75,14 @@ internal sealed record LoginHandler : IRequestHandler<LoginRequest, Result<Login
         }
 
         // Generate tokens
-        var accessToken  = await _jwtTokenService.GenerateAccessTokenAsync(user, cancellationToken);
-        var refreshToken = _jwtTokenService.GenerateRefreshToken();
-        var session = new Session {
-                                      UserId         = user.Id,
-                                      RefreshToken   = refreshToken,
-                                      ExpiresAt      = DateTime.UtcNow.AddDays(_jwtOptions.RefreshTokenExpiryDays),
-                                      IpAddress      = ipAddress,
-                                      UserAgent      = userAgent,
-                                      CreateUserId   = user.Id,
-                                  };
+        var accessToken = await _jwtTokenService.GenerateAccessTokenAsync(user, cancellationToken);
+        var session     = await _jwtTokenService.CreateSessionAsync(user.Id, ipAddress, userAgent, cancellationToken);
 
         var resultAdd = await _sessionRepository.AddAsync(session, cancellationToken);
 
         if (resultAdd.State != EntityState.Added)
             throw new Exception("Failed to create user session");
-        
+
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         _logger.LogInformation("User {Email} logged in successfully", request.Email);
 

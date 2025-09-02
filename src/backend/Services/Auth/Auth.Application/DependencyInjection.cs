@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using Auth.Application.Behaviors;
 using Auth.Application.Extensions;
 using FluentValidation;

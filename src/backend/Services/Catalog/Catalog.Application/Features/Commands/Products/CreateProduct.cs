@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using Catalog.Application.Dtos;
 using Catalog.Application.Interfaces;
 using Catalog.Application.Repositories;

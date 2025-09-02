@@ -11,7 +11,7 @@ using Microsoft.OData.ModelBuilder;
 
 namespace Catalog.Api.Controllers;
 
-[Route("odata")]
+[Route("api/odata")]
 [ApiController]
 [EnableQuery]
 public class AppODataController(

@@ -65,7 +65,7 @@ public class RabbitMqEventConsumer : BackgroundService {
 
     protected override Task ExecuteAsync(CancellationToken stoppingToken) {
         var consumer = new EventingBasicConsumer(_channel);
-        consumer.Received += async (model, ea) => await ProcessMessage(ea);
+        consumer.Received += async (_, ea) => await ProcessMessage(ea);
 
         _channel.BasicConsume(
                               queue: _options.QueueName,
@@ -135,11 +135,11 @@ public class RabbitMqEventConsumer : BackgroundService {
                                                                          ["ProductName"] = productCreatedEvent
                                                                              .ProductName,
                                                                          ["CategoryId"]
-                                                                             = productCreatedEvent.CategoryId,
+                                                                             = productCreatedEvent.CategoryId!,
                                                                          ["BasePrice"]
                                                                              = productCreatedEvent.BasePrice,
-                                                                         ["Brand"]     = productCreatedEvent.Brand,
-                                                                         ["Barcode"]   = productCreatedEvent.Barcode,
+                                                                         ["Brand"]     = productCreatedEvent.Brand!,
+                                                                         ["Barcode"]   = productCreatedEvent.Barcode!,
                                                                          ["EventType"] = eventType
                                                                      }
                                                         );
@@ -167,11 +167,11 @@ public class RabbitMqEventConsumer : BackgroundService {
                                                                          ["ProductName"] = productUpdatedEvent
                                                                              .ProductName,
                                                                          ["CategoryId"]
-                                                                             = productUpdatedEvent.CategoryId,
+                                                                             = productUpdatedEvent.CategoryId!,
                                                                          ["BasePrice"]
                                                                              = productUpdatedEvent.BasePrice,
-                                                                         ["Brand"]     = productUpdatedEvent.Brand,
-                                                                         ["Barcode"]   = productUpdatedEvent.Barcode,
+                                                                         ["Brand"]     = productUpdatedEvent.Brand!,
+                                                                         ["Barcode"]   = productUpdatedEvent.Barcode!,
                                                                          ["Changes"]   = productUpdatedEvent.Changes,
                                                                          ["EventType"] = eventType
                                                                      }
@@ -200,7 +200,7 @@ public class RabbitMqEventConsumer : BackgroundService {
                                                                          ["ProductName"] = productDeletedEvent
                                                                              .ProductName,
                                                                          ["CategoryId"]
-                                                                             = productDeletedEvent.CategoryId,
+                                                                             = productDeletedEvent.CategoryId!,
                                                                          ["EventType"] = eventType
                                                                      }
                                                         );
@@ -229,7 +229,7 @@ public class RabbitMqEventConsumer : BackgroundService {
                                                                          ["CategoryName"]
                                                                              = categoryCreatedEvent.CategoryName,
                                                                          ["Description"] = categoryCreatedEvent
-                                                                             .Description,
+                                                                             .Description!,
                                                                          ["EventType"] = eventType
                                                                      }
                                                         );
@@ -258,7 +258,7 @@ public class RabbitMqEventConsumer : BackgroundService {
                                                                          ["CategoryName"]
                                                                              = categoryUpdatedEvent.CategoryName,
                                                                          ["Description"] = categoryUpdatedEvent
-                                                                             .Description,
+                                                                             .Description!,
                                                                          ["Changes"]   = categoryUpdatedEvent.Changes,
                                                                          ["EventType"] = eventType
                                                                      }
@@ -307,8 +307,8 @@ public class RabbitMqEventConsumer : BackgroundService {
     }
 
     public override void Dispose() {
-        _channel?.Dispose();
-        _connection?.Dispose();
+        _channel.Dispose();
+        _connection.Dispose();
         base.Dispose();
     }
 }

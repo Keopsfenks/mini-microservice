@@ -1,3 +1,4 @@
+using Logger.Application.Interfaces;
 using Logger.Application.Repositories;
 using Logger.Domain.Database;
 using Logger.Domain.Entities;
@@ -55,6 +56,10 @@ public static class DependencyInjection {
         services.AddSingleton<IElasticsearchService, ElasticsearchService>();
         services.AddSingleton<ISeqService, SeqService>();
         services.AddHostedService<RabbitMqEventConsumer>();
+        
+        // RabbitMQ Log Consumer servisleri
+        services.AddScoped<ILogEventConsumer, LogEventConsumer>();
+        services.AddHostedService<RabbitMqLogConsumerService>();
 
         var loggerConfiguration = new LoggerConfiguration()
             .MinimumLevel.Information()

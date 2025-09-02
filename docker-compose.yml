@@ -15,10 +15,15 @@ services:
         condition: service_healthy
       logger-api:
         condition: service_healthy
-      seq:
-        condition: service_healthy
+    restart: unless-stopped
     networks:
       - mulakat-network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:80/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
 
   # Catalog API
   catalog-api:
@@ -28,15 +33,21 @@ services:
     ports:
       - "5002:5002"
     depends_on:
+      postgres:
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      seq:
+        condition: service_healthy
+    restart: unless-stopped
     networks:
       - mulakat-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5002/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      test: [ "CMD", "curl", "-f", "http://localhost:5002/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
 
   # Auth API
   auth-api:
@@ -45,13 +56,22 @@ services:
       dockerfile: src/backend/Services/Auth/Auth.Api/Dockerfile
     ports:
       - "5001:5001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      seq:
+        condition: service_healthy
+    restart: unless-stopped
     networks:
       - mulakat-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      test: [ "CMD", "curl", "-f", "http://localhost:5001/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
 
   # Logger API
   logger-api:
@@ -60,20 +80,24 @@ services:
       dockerfile: src/backend/Services/Logger/Logger.Api/Dockerfile
     ports:
       - "5003:5003"
-    networks:
-      - mulakat-network
     depends_on:
+      postgres:
+        condition: service_healthy
       seq:
         condition: service_healthy
       elasticsearch:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - mulakat-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5003/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      test: [ "CMD", "curl", "-f", "http://localhost:5003/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
 
   # PostgreSQL
   postgres:
@@ -90,16 +114,17 @@ services:
     networks:
       - mulakat-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres_user"]
+      test: [ "CMD-SHELL", "pg_isready -U postgres_user -d mulakat_db" ]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
+      start_period: 30s
 
   # Redis Cache
   redis:
     image: redis:7
     container_name: my_redis
-    restart: always
+    restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
@@ -107,33 +132,36 @@ services:
     networks:
       - mulakat-network
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
+      start_period: 20s
 
   # SEQ Logging
   seq:
     image: datalust/seq:latest
     container_name: seq
+    restart: unless-stopped
     ports:
       - "5341:80"
     environment:
       ACCEPT_EULA: "Y"
-      SEQ_FIRSTRUN_ADMINPASSWORD: "Admin123!"  # buraya güçlü bir parola koy
+      SEQ_FIRSTRUN_ADMINPASSWORD: "Admin123!"
     volumes:
       - seq_data:/data
     networks:
       - mulakat-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:80"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      test: [ "CMD", "curl", "-f", "http://localhost:80/api/events/signal" ]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 45s
 
   # RabbitMQ
   rabbitmq:
-    image: rabbitmq:3-management
+    image: rabbitmq:3.13-management
     container_name: rabbitmq
     restart: unless-stopped
     environment:
@@ -147,17 +175,26 @@ services:
     networks:
       - mulakat-network
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      test: [ "CMD", "rabbitmq-diagnostics", "check_port_connectivity" ]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
 
   # Elasticsearch
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.12.1
+    restart: unless-stopped
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - bootstrap.memory_lock=true
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
     ports:
       - "9200:9200"
     volumes:
@@ -165,14 +202,18 @@ services:
     networks:
       - mulakat-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9200/_cluster/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      test: [ "CMD", "curl", "-f", "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=10s" ]
+      interval: 20s
+      timeout: 15s
+      retries: 10
+      start_period: 90s
 
   # Kibana
   kibana:
     image: docker.elastic.co/kibana/kibana:8.12.1
+    restart: unless-stopped
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
     ports:
       - "5601:5601"
     depends_on:
@@ -181,15 +222,15 @@ services:
     networks:
       - mulakat-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5601/api/status"]
-      interval: 10s
-      timeout: 5s
+      test: [ "CMD", "curl", "-f", "http://localhost:5601/api/status" ]
+      interval: 30s
+      timeout: 15s
       retries: 10
+      start_period: 120s
 
 volumes:
   postgres_data:
   redis_data:
-  mongo_data:
   seq_data:
   elasticsearch_data:
   rabbitmq_data:
