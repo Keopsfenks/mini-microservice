@@ -38,12 +38,7 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product> {
             .WithMany(x => x.Products)
             .HasForeignKey(x => x.CategoryId)
             .OnDelete(DeleteBehavior.SetNull);
-        
-        // Variants relationship
-        builder.HasMany(x => x.Variants)
-            .WithOne(x => x.Product)
-            .HasForeignKey(x => x.ProductId)
-            .OnDelete(DeleteBehavior.Cascade);
+
         
         builder.HasQueryFilter(x => !x.IsDeleted);
     }

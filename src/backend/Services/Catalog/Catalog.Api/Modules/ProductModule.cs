@@ -1,6 +1,6 @@
 ﻿using Catalog.Application.Dtos;
 using Catalog.Application.Features.Commands.Products;
-using Catalog.Application.Features.Queries.Variants;
+using Catalog.Application.Features.Queries.Products;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

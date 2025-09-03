@@ -1,7 +1,10 @@
 using Catalog.Api.Installers;
 using Catalog.Api.Modules;
 using Catalog.Application.Interfaces;
+using Catalog.Infrastructure.Contexts;
 using Catalog.Infrastructure.Logging;
+using Catalog.Infrastructure.Services;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Serilog;
 
@@ -42,6 +45,25 @@ app.Lifetime.ApplicationStarted.Register(() => Log.Information("Çalışma Ortam
 app.Lifetime.ApplicationStopped.Register(() => Log.Information("Uygulama Durduruldu"));
 
 app.UseSerilogRequestLogging();
+
+// Database migration and seed
+using (var scope = app.Services.CreateScope()) {
+    try {
+        // Run database migrations
+        var context = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+        await context.Database.MigrateAsync();
+        Log.Information("Database migrations completed successfully for Catalog service");
+
+        // Seed catalog data
+        var seeder = scope.ServiceProvider.GetRequiredService<ICatalogSeedData>();
+        await seeder.SeedAsync();
+        Log.Information("Seed data completed successfully for Catalog service");
+    }
+    catch (Exception ex) {
+        Log.Error(ex, "An error occurred while migrating or seeding the database for Catalog service");
+        throw;
+    }
+}
 
 app.MapOpenApi();
 

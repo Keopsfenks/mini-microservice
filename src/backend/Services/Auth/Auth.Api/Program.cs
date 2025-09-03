@@ -1,6 +1,8 @@
 using Auth.Api.Installers;
 using Auth.Api.Modules;
 using Auth.Infrastructure.Services;
+using Auth.Infrastructure.Contexts;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Serilog;
 
@@ -36,11 +38,26 @@ app.Lifetime.ApplicationStopped.Register(() => Log.Information("Uygulama Durduru
 
 app.UseSerilogRequestLogging();
 
-// Seed roles and policies
+// Database migration and seed
 using (var scope = app.Services.CreateScope())
 {
-    var seeder = scope.ServiceProvider.GetRequiredService<IRoleAndPolicySeeder>();
-    await seeder.SeedAsync();
+    try
+    {
+        // Run database migrations
+        var context = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
+        await context.Database.MigrateAsync();
+        Log.Information("Database migrations completed successfully for Auth service");
+
+        // Seed roles and policies
+        var seeder = scope.ServiceProvider.GetRequiredService<IRoleAndPolicySeeder>();
+        await seeder.SeedAsync();
+        Log.Information("Seed data completed successfully for Auth service");
+    }
+    catch (Exception ex)
+    {
+        Log.Error(ex, "An error occurred while migrating or seeding the database for Auth service");
+        throw;
+    }
 }
 
 app.MapOpenApi();

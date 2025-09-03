@@ -1,7 +1,7 @@
 using System.Text;
 using Catalog.Application.Interfaces;
 using Catalog.Domain.Database;
-using Catalog.Infrastructure.Context;
+using Catalog.Infrastructure.Contexts;
 using Catalog.Infrastructure.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;

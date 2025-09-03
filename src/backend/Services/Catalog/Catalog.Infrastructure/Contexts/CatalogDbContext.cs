@@ -4,10 +4,9 @@ using Catalog.Domain.Database;
 using Catalog.Domain.Entities;
 using Catalog.Infrastructure.Configurations;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace Catalog.Infrastructure.Context;
+namespace Catalog.Infrastructure.Contexts;
 
 /// <summary>
 /// Ana veritabanı bağlamını temsil eder.
@@ -16,15 +15,14 @@ public sealed class CatalogDbContext : DbContext, IUnitOfWork {
     public CatalogDbContext(DbContextOptions options)
         : base(options) { }
 
-    
+
     #region Models
 
-    public DbSet<Category>     Categories    { get; set; }
-    public DbSet<Product>      Products      { get; set; }
-    public DbSet<Variant>      Variants      { get; set; }
+    public DbSet<Category> Categories { get; set; }
+    public DbSet<Product>  Products   { get; set; }
 
     #endregion
-    
+
     #region ModelCreating
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) {
@@ -32,7 +30,6 @@ public sealed class CatalogDbContext : DbContext, IUnitOfWork {
 
         modelBuilder.ApplyConfiguration(new CategoryConfiguration());
         modelBuilder.ApplyConfiguration(new ProductConfiguration());
-        modelBuilder.ApplyConfiguration(new VariantConfiguration());
     }
 
     #endregion
@@ -44,27 +41,36 @@ public sealed class CatalogDbContext : DbContext, IUnitOfWork {
         var entries = ChangeTracker.Entries<Entity>();
 
         HttpContextAccessor httpContextAccessor = new();
-        string? userIdString =
-            httpContextAccessor
+        Guid                userId              = Guid.Empty;
+        string?             userName            = string.Empty;
+        try {
+            string? userIdString =
+                httpContextAccessor
+                    .HttpContext!
+                    .User
+                    .Claims
+                    .First(p => p.Type == ClaimTypes.NameIdentifier)!
+                    .Value;
+
+            userId = Guid.Parse(userIdString);
+
+            userName = httpContextAccessor
                 .HttpContext!
                 .User
                 .Claims
-                .First(p => p.Type == ClaimTypes.NameIdentifier)!
+                .FirstOrDefault(p => p.Type == ClaimTypes.GivenName)?
                 .Value;
 
-        Guid userId = Guid.Parse(userIdString);
-        
-        var username = httpContextAccessor
-            .HttpContext!
-            .User
-            .Claims
-            .FirstOrDefault(p => p.Type == ClaimTypes.GivenName)?
-            .Value;
-        
-        if (string.IsNullOrEmpty(username)) {
-            username = "System";
+            if (string.IsNullOrEmpty(userName)) {
+                userName = "System";
+            }
         }
-        
+        catch (Exception e) {
+            // Loglama yapılabilir
+            userId   = Guid.Empty;
+            userName = "System";
+        }
+
         foreach (var entry in entries) {
             if (entry.State == EntityState.Added) {
                 entry.Property(p => p.CreateAt)
@@ -72,7 +78,7 @@ public sealed class CatalogDbContext : DbContext, IUnitOfWork {
                 entry.Property(p => p.CreateUserId)
                     .CurrentValue = userId;
                 entry.Property(p => p.CreateUserName)
-                    .CurrentValue = username;
+                    .CurrentValue = userName;
             }
 
             if (entry.State == EntityState.Modified) {
@@ -88,7 +94,7 @@ public sealed class CatalogDbContext : DbContext, IUnitOfWork {
                     entry.Property(p => p.UpdateUserId)
                         .CurrentValue = userId;
                     entry.Property(p => p.UpdateUserName)
-                        .CurrentValue = username;
+                        .CurrentValue = userName;
                 }
             }
 

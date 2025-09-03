@@ -1,7 +1,6 @@
 ﻿using Catalog.Application.Dtos;
 using Catalog.Application.Features.Queries.Categories;
 using Catalog.Application.Features.Queries.Products;
-using Catalog.Application.Features.Queries.Variants;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OData.Query;
@@ -22,7 +21,6 @@ public class AppODataController(
         builder.EnableLowerCamelCase();
         builder.EntitySet<CategoryDto>("categories");
         builder.EntitySet<ProductDto>("products");
-        builder.EntitySet<VariantDto>("variants");
         return builder.GetEdmModel();
     }
 
@@ -38,9 +36,4 @@ public class AppODataController(
         return response;
     }
 
-    [HttpGet("variants")]
-    public async Task<IQueryable<VariantDto>> GetAllVariants(CancellationToken cancellationToken) {
-        var response = await sender.Send(new ResultVariantsRequest(), cancellationToken);
-        return response;
-    }
 }

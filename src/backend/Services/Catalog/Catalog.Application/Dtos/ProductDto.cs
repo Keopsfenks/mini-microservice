@@ -16,6 +16,5 @@ public sealed class ProductDto {
     public decimal          BasePrice    { get; set; }
     public string?          Barcode      { get; set; }
     public string?          Brand        { get; set; }
-    public List<VariantDto> Variants     { get; set; } = new();
     public int              VariantCount { get; set; }
 }

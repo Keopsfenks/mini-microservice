@@ -20,7 +20,6 @@ public class Product : Entity {
     public string? Barcode   { get; set; }
     public string? Brand     { get; set; }
 
-    public virtual ICollection<Variant> Variants    { get; set; } = new List<Variant>();
 
     public Product() { }
 

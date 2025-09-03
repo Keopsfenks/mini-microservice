@@ -1,7 +1,7 @@
 ﻿using System.Linq.Expressions;
 using Catalog.Application.Repositories;
 using Catalog.Domain.Abstractions;
-using Catalog.Infrastructure.Context;
+using Catalog.Infrastructure.Contexts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 
