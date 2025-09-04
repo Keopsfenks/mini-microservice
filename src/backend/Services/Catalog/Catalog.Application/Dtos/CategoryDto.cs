@@ -1,7 +1,8 @@
-﻿namespace Catalog.Application.Dtos;
+﻿using Domain.Abstractions;
 
-public sealed class CategoryDto {
-    public Guid              Id               { get; set; }
+namespace Catalog.Application.Dtos;
+
+public sealed class CategoryDto : EntityDto {
     public string            Name             { get; set; } = string.Empty;
     public string?           Description      { get; set; }
     public string?           Color            { get; set; }

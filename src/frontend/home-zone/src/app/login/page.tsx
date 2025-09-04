@@ -23,11 +23,11 @@ export default function LoginPage() {
     try {
       await authService.login(credentials);
       router.push('/');
-    } catch (error: any) {
-      console.error('Login error:', error);
+    } catch (error: unknown) {
       setError(
-        error.response?.data?.message || 
-        'Login failed. Please check your credentials.'
+        error instanceof Error 
+          ? error.message 
+          : 'Login failed. Please check your credentials.'
       );
     } finally {
       setIsLoading(false);

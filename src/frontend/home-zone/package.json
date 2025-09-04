@@ -4,9 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack -p 3000",
-    "build": "next build --turbopack",
+    "build": "next build",
+    "build:prod": "NODE_ENV=production next build",
     "start": "next start -p 3000",
-    "lint": "eslint"
+    "start:prod": "NODE_ENV=production next start -p 3000",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix",
+    "type-check": "tsc --noEmit"
   },
   "dependencies": {
     "@tailwindcss/line-clamp": "^0.4.4",

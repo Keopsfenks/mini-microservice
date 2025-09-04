@@ -2,7 +2,6 @@
 
 import { Category } from '@/lib/catalog';
 import { Package } from 'lucide-react';
-import Image from 'next/image';
 
 interface CategoryGridProps {
   categories: Category[];
@@ -25,7 +24,7 @@ export function CategoryGrid({ categories, onCategorySelect, selectedCategoryId 
         >
           <div className="flex flex-col items-center space-y-2">
             <Package className="h-8 w-8" />
-            <span className="text-sm font-medium">All Products</span>
+            <span className="text-sm text-black font-medium">All Products</span>
           </div>
         </button>
         
@@ -43,7 +42,7 @@ export function CategoryGrid({ categories, onCategorySelect, selectedCategoryId 
               <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center">
                 <Package className="h-6 w-6 text-gray-400" />
               </div>
-              <span className="text-sm font-medium text-center">{category.name}</span>
+              <span className="text-sm text-black font-medium text-center">{category.name}</span>
               {category.description && (
                 <span className="text-xs text-gray-500 text-center line-clamp-2">{category.description}</span>
               )}

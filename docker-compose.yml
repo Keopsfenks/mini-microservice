@@ -153,7 +153,57 @@ services:
     networks:
       - mulakat-network
 
-#frontend
+# Frontend Applications
+  # Home Zone (Product Listing) - Ana sayfa
+  home-zone:
+    build:
+      context: ./src/frontend/home-zone
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"  # Ana sayfa port 80'den erişilebilir
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=http://api-gateway:80
+      - PORT=3000
+    depends_on:
+      - api-gateway
+    restart: unless-stopped
+    networks:
+      - mulakat-network
+
+  # Cart Zone (Shopping Cart)
+  cart-zone:
+    build:
+      context: ./src/frontend/cart-zone
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=http://api-gateway:80
+      - PORT=3001
+    depends_on:
+      - api-gateway
+    restart: unless-stopped
+    networks:
+      - mulakat-network
+
+  # Admin Zone (Admin Panel)
+  admin-zone:
+    build:
+      context: ./src/frontend/admin-zone
+      dockerfile: Dockerfile
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=http://api-gateway:80
+      - PORT=3002
+    depends_on:
+      - api-gateway
+    restart: unless-stopped
+    networks:
+      - mulakat-network
 
 
 

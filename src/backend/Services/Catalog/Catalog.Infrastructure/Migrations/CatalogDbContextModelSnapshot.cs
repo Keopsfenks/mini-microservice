@@ -154,88 +154,6 @@ namespace Catalog.Infrastructure.Migrations
                     b.ToTable("Products");
                 });
 
-            modelBuilder.Entity("Catalog.Domain.Entities.Variant", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Barcode")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<string>("Brand")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<DateTimeOffset>("CreateAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("CreateUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("CreateUserName")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTimeOffset?>("DeleteAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("DeleteUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Guarantee")
-                        .HasColumnType("integer");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<decimal>("MinimumStock")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uuid");
-
-                    b.Property<decimal>("PurchasePrice")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<decimal>("SalePrice")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<string>("Sku")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<string>("Unit")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
-                    b.Property<DateTimeOffset?>("UpdateAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("UpdateUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("UpdateUserName")
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProductId");
-
-                    b.ToTable("Variants");
-                });
-
             modelBuilder.Entity("Catalog.Domain.Entities.Category", b =>
                 {
                     b.HasOne("Catalog.Domain.Entities.Category", "ParentCategory")
@@ -281,51 +199,11 @@ namespace Catalog.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Catalog.Domain.Entities.Variant", b =>
-                {
-                    b.HasOne("Catalog.Domain.Entities.Product", "Product")
-                        .WithMany("Variants")
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.OwnsOne("Catalog.Domain.Entities.Stock", "Stock", b1 =>
-                        {
-                            b1.Property<Guid>("VariantId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<decimal>("Quantity")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("numeric(18,2)");
-
-                            b1.Property<string>("Status")
-                                .IsRequired()
-                                .HasColumnType("text");
-
-                            b1.HasKey("VariantId");
-
-                            b1.ToTable("Variants");
-
-                            b1.WithOwner()
-                                .HasForeignKey("VariantId");
-                        });
-
-                    b.Navigation("Product");
-
-                    b.Navigation("Stock")
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("Catalog.Domain.Entities.Category", b =>
                 {
                     b.Navigation("Products");
 
                     b.Navigation("SubCategories");
-                });
-
-            modelBuilder.Entity("Catalog.Domain.Entities.Product", b =>
-                {
-                    b.Navigation("Variants");
                 });
 #pragma warning restore 612, 618
         }

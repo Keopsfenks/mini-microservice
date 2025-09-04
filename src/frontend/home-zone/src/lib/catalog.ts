@@ -56,7 +56,6 @@ export interface ProductDto {
   basePrice: number;
   barcode?: string;
   brand?: string;
-  variants: VariantDto[];
   variantCount: number;
 }
 
@@ -138,7 +137,8 @@ class CatalogService {
     }
 
     const response = await apiClient.get(`/api/odata/products?${params.toString()}`);
-    return response.data;
+    // Backend'den data.data olarak geliyor, o yüzden extract ediyoruz
+    return response.data.data || response.data;
   }
 
   async getProduct(id: string): Promise<Product> {
@@ -147,8 +147,15 @@ class CatalogService {
   }
 
   async getProductWithVariants(id: string): Promise<ProductDto> {
-    const response = await apiClient.get<ProductDto>(`/api/products/${id}`);
-    return response.data;
+    const response = await apiClient.get(`/api/products/${id}`);
+    console.log('Raw API response:', response);
+    console.log('Response data:', response.data);
+    console.log('Response data.data:', response.data.data);
+    
+    // Backend'den data.data olarak geliyor, o yüzden extract ediyoruz
+    const result = response.data.data || response.data;
+    console.log('Final extracted product:', result);
+    return result;
   }
 
   // Variants
@@ -179,7 +186,8 @@ class CatalogService {
     });
 
     const response = await apiClient.get(`/api/products/search?${params.toString()}`);
-    return response.data;
+    // Backend'den data.data olarak geliyor, o yüzden extract ediyoruz
+    return response.data.data || response.data;
   }
 }
 

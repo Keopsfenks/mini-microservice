@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { catalogService, Category, Product } from '@/lib/catalog';
 import { AuthGuard } from '@/components/AuthGuard';
 import { Header } from '@/components/Header';
@@ -19,7 +18,6 @@ interface ProductsResponse {
 type ProductsDataType = ProductsResponse | Product[];
 
 export default function HomePage() {
-  const router = useRouter();
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -34,21 +32,28 @@ export default function HomePage() {
   const { data: productsData, isLoading: productsLoading } = useQuery<ProductsDataType>({
     queryKey: ['products', selectedCategoryId, searchQuery, currentPage],
     queryFn: async () => {
-      let result;
-      if (searchQuery.trim()) {
-        result = await catalogService.searchProducts(searchQuery, currentPage, pageSize);
-      } else {
-        result = await catalogService.getProducts(
-          selectedCategoryId || undefined,
-          currentPage,
-          pageSize
-        );
+      try {
+        let result;
+        if (searchQuery.trim()) {
+          result = await catalogService.searchProducts(searchQuery, currentPage, pageSize);
+        } else {
+          result = await catalogService.getProducts(
+            selectedCategoryId || undefined,
+            currentPage,
+            pageSize
+          );
+        }
+        
+        return result;
+      } catch {
+        // Mock data for testing when API is not available
+        return {
+          data: [],
+          total: 0,
+          page: 1,
+          limit: pageSize
+        };
       }
-      
-      // Debug: API'den gelen veriyi konsola yazdır
-      console.log('API Response:', result);
-      
-      return result;
     },
     // Stale time to avoid unnecessary refetches
     staleTime: 30000, // 30 seconds

@@ -1,8 +1,10 @@
 'use client';
 
 import { Product } from '@/lib/catalog';
-import { ShoppingCart, Eye } from 'lucide-react';
-import Image from 'next/image';
+import { cartService } from '@/lib/cart';
+import { ShoppingCart, Eye, Plus } from 'lucide-react';
+import Link from 'next/link';
+import { useState } from 'react';
 
 interface ProductGridProps {
   products: Product[];
@@ -10,6 +12,24 @@ interface ProductGridProps {
 }
 
 export function ProductGrid({ products, isLoading }: ProductGridProps) {
+  const [addingToCart, setAddingToCart] = useState<string | null>(null);
+
+  const handleAddToCart = async (product: Product) => {
+    setAddingToCart(product.id);
+    try {
+      cartService.addToCart({
+        productId: product.id,
+        productName: product.name,
+        price: product.basePrice,
+        quantity: 1,
+        brand: product.brand || 'Unknown'
+      });
+    } catch {
+      // Silent error handling for production
+    } finally {
+      setAddingToCart(null);
+    }
+  };
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -45,7 +65,9 @@ export function ProductGrid({ products, isLoading }: ProductGridProps) {
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {products.map((product) => (
+        {products.map((product) => {
+          console.log('Product item:', product, 'ID:', product.id);
+          return (
           <div
             key={product.id}
             className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 group"
@@ -56,6 +78,37 @@ export function ProductGrid({ products, isLoading }: ProductGridProps) {
                 <ShoppingCart className="h-16 w-16 text-gray-300" />
               </div>
               
+              {/* Action Buttons Overlay */}
+              <div className="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center space-x-3">
+                <Link 
+                  href={product.id ? `/product/${product.id}` : '#'}
+                  className="bg-white p-2 rounded-full hover:bg-gray-100 transition-colors"
+                  title="View Details"
+                  onClick={(e) => {
+                    if (!product.id) {
+                      e.preventDefault();
+                      console.error('Product ID is missing:', product);
+                    }
+                  }}
+                >
+                  <Eye className="h-5 w-5 text-gray-700" />
+                </Link>
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleAddToCart(product);
+                  }}
+                  disabled={addingToCart === product.id}
+                  className="bg-blue-600 p-2 rounded-full hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  title="Add to Cart"
+                >
+                  {addingToCart === product.id ? (
+                    <div className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <Plus className="h-5 w-5 text-white" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {/* Product Info */}
@@ -72,10 +125,28 @@ export function ProductGrid({ products, isLoading }: ProductGridProps) {
                 <span className="text-lg font-bold text-blue-600">
                   ${product.basePrice.toFixed(2)}
                 </span>
+                <button
+                  onClick={() => handleAddToCart(product)}
+                  disabled={addingToCart === product.id}
+                  className="bg-blue-600 text-white px-3 py-1 rounded-md text-sm hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-1"
+                >
+                  {addingToCart === product.id ? (
+                    <>
+                      <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <span>Adding...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="h-4 w-4" />
+                      <span>Add</span>
+                    </>
+                  )}
+                </button>
               </div>
             </div>
           </div>
-        ))}
+        );
+        })}
       </div>
     </div>
   );

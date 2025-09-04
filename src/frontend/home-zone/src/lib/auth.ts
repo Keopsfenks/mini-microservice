@@ -22,6 +22,21 @@ export interface User {
   email: string;
   firstName: string;
   lastName: string;
+  role?: string;
+}
+
+// JWT decode utility function
+function parseJwt(token: string) {
+  try {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+      return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+    return JSON.parse(jsonPayload);
+  } catch (error) {
+    return null;
+  }
 }
 
 class AuthService {
@@ -67,6 +82,33 @@ class AuthService {
   isAuthenticated(): boolean {
     const accessToken = Cookies.get('accessToken');
     return !!accessToken;
+  }
+
+  isAdmin(): boolean {
+    const accessToken = Cookies.get('accessToken');
+    if (!accessToken) return false;
+
+    try {
+      // JWT token'dan role claim'ini al
+      const payload = parseJwt(accessToken);
+      if (!payload) return false;
+
+      // ClaimTypes.Role karşılığı "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"
+      const roleClaim = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
+      
+      if (Array.isArray(roleClaim)) {
+        // Birden fazla rol varsa array olarak gelir
+        return roleClaim.includes('admin') || roleClaim.includes('mod');
+      } else if (typeof roleClaim === 'string') {
+        // Tek rol varsa string olarak gelir
+        return roleClaim === 'admin' || roleClaim === 'mod';
+      }
+
+      return false;
+    } catch (error) {
+      console.error('Error parsing JWT token:', error);
+      return false;
+    }
   }
 
   getAccessToken(): string | undefined {

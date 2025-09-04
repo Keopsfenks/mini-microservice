@@ -1,4 +1,5 @@
 ﻿using Catalog.Domain.Enums;
+using Domain.Abstractions;
 
 namespace Catalog.Application.Dtos;
 
@@ -7,7 +8,7 @@ public sealed record ProductStatusDto {
     public string          Value       { get; set; } = string.Empty;
 }
 
-public sealed class ProductDto {
+public sealed class ProductDto : EntityDto {
     public Guid?            CategoryId   { get; set; }
     public CategoryDto?     Category     { get; set; }
     public string           Name         { get; set; } = string.Empty;
