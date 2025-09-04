@@ -19,7 +19,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
       setIsAuthenticated(authenticated);
       
       if (!authenticated) {
-        router.push('/login');
+        router.push('/auth/login');
       }
       
       setIsLoading(false);

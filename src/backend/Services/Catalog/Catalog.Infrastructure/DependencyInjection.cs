@@ -3,6 +3,7 @@ using Catalog.Application.Interfaces;
 using Catalog.Domain.Database;
 using Catalog.Infrastructure.Contexts;
 using Catalog.Infrastructure.Options;
+using Catalog.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
@@ -28,11 +29,7 @@ public static class DependencyInjection {
 
         #region Database
 
-        services.AddDbContext<CatalogDbContext>(options => {
-                                                    options.UseNpgsql(databaseOptions?.ConnectionString ??
-                                                                      configuration
-                                                                          .GetConnectionString("SqlServer"));
-                                                });
+        services.AddScoped<CatalogDbContext>();
 
 
         services.AddScoped<IUnitOfWork>(srv => srv.GetRequiredService<CatalogDbContext>());
@@ -99,6 +96,12 @@ public static class DependencyInjection {
 
         // RabbitMQ Log Publisher'ı singleton olarak kaydet
         services.AddSingleton<ILogEventPublisher, Services.LogEventPublisher>();
+
+        #endregion
+
+        #region MassTransit
+
+        services.AddMassTransitConfiguration(configuration);
 
         #endregion
 

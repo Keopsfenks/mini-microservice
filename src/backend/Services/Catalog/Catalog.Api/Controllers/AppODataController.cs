@@ -35,5 +35,4 @@ public class AppODataController(
         var response = await sender.Send(new ResultProductsRequest(), cancellationToken);
         return response;
     }
-
 }

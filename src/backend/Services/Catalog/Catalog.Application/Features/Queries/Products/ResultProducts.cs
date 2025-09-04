@@ -10,9 +10,10 @@ namespace Catalog.Application.Features.Queries.Products;
 public sealed record ResultProductsRequest : IRequest<IQueryable<ProductDto>>;
 
 internal sealed record ResultProductsHandler(
-    ICatalogRepository<Product> Repository) : IRequestHandler<ResultProductsRequest, IQueryable<ProductDto>> 
-{
-    public async Task<IQueryable<ProductDto>> Handle(ResultProductsRequest request, CancellationToken cancellationToken) {
+    ICatalogRepository<Product> Repository
+) : IRequestHandler<ResultProductsRequest, IQueryable<ProductDto>> {
+    public async Task<IQueryable<ProductDto>>
+        Handle(ResultProductsRequest request, CancellationToken cancellationToken) {
         var response = await Repository.GetAll()
                            .ToListAsync(cancellationToken);
 

@@ -3,7 +3,7 @@ namespace Logger.Application.Dtos;
 /// <summary>
 /// Data transfer object for log filters
 /// </summary>
-public record LogFilterDto {
+public sealed record LogFilterDto {
     public Guid            Id            { get; init; }
     public string          Name          { get; init; } = string.Empty;
     public string          Description   { get; init; } = string.Empty;

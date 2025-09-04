@@ -15,9 +15,9 @@ public static class CategoryModule {
         #region CRUD Operations
 
         group.MapPost(string.Empty,
-                      async ([FromServices] ISender    sender,
-                             CreateCategoryRequest request,
-                             CancellationToken         cancellationToken
+                      async ([FromServices] ISender sender,
+                             CreateCategoryRequest  request,
+                             CancellationToken      cancellationToken
                       ) => {
                           var response = await sender.Send(request, cancellationToken);
                           return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
@@ -26,10 +26,10 @@ public static class CategoryModule {
             .Produces<Result<CategoryDto>>();
 
         group.MapPut("{id:guid}",
-                     async ([FromServices] ISender    sender,
-                            Guid                      id,
-                            UpdateCategoryRequest request,
-                            CancellationToken         cancellationToken
+                     async ([FromServices] ISender sender,
+                            Guid                   id,
+                            UpdateCategoryRequest  request,
+                            CancellationToken      cancellationToken
                      ) => {
                          request = request with { Id = id };
                          var response = await sender.Send(request, cancellationToken);

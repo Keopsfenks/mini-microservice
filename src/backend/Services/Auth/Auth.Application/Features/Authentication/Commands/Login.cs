@@ -96,7 +96,6 @@ internal sealed record LoginHandler : IRequestHandler<LoginRequest, Result<Login
                                                                  FirstName = user.FirstName,
                                                                  LastName  = user.LastName,
                                                                  UserName  = user.UserName!
-                                                                 
                                                              }
                                     };
     }

@@ -18,7 +18,7 @@ export function AuthGuard({ children, requireAdmin = true }: AuthGuardProps) {
       const isAdmin = authService.isAdmin();
       
       if (!isAuthenticated) {
-        window.location.href = '/login';
+        window.location.href = '/auth/login';
         return;
       }
 

@@ -1,5 +1,5 @@
-﻿using Catalog.Domain.Enums;
-using Domain.Abstractions;
+﻿using Catalog.Domain.Abstractions;
+using Catalog.Domain.Enums;
 
 namespace Catalog.Application.Dtos;
 

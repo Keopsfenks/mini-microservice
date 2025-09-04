@@ -4,17 +4,14 @@ namespace Auth.Api.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class HealthController : ControllerBase
-{
+public class HealthController : ControllerBase {
     [HttpGet]
-    public IActionResult Get()
-    {
+    public IActionResult Get() {
         return Ok(new { message = "Auth API is running!", service = "Auth", timestamp = DateTime.UtcNow });
     }
 
     [HttpGet("health")]
-    public IActionResult Health()
-    {
+    public IActionResult Health() {
         return Ok(new { status = "Healthy", service = "Auth API" });
     }
 }

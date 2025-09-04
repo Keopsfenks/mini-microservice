@@ -1,19 +1,17 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
 
-namespace Catalog.Application;
+namespace Catalog.Application.Behaviors;
 
 public sealed class UnhandledExceptionBehaviour<TRequest, TResponse>(
     ILogger<TRequest> logger
 )
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : class, IRequest<TResponse> {
-
     public async Task<TResponse> Handle(TRequest                          request,
                                         RequestHandlerDelegate<TResponse> next,
                                         CancellationToken                 cancellationToken
     ) {
-
         try {
             return await next();
         }

@@ -1,7 +1,9 @@
 using System.Security.Claims;
 using Auth.Domain.Entities;
+using MassTransit;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
+using Shared.Contracts.Events;
 
 namespace Auth.Infrastructure.Services;
 
@@ -9,18 +11,21 @@ public interface IRoleAndPolicySeeder {
     Task SeedAsync();
 }
 
-public class RoleAndPolicySeeder : IRoleAndPolicySeeder {
+public sealed class RoleAndPolicySeeder : IRoleAndPolicySeeder {
     private readonly RoleManager<Role>            _roleManager;
     private readonly UserManager<User>            _userManager;
     private readonly ILogger<RoleAndPolicySeeder> _logger;
+    private readonly IPublishEndpoint             _publishEndpoint;
 
     public RoleAndPolicySeeder(RoleManager<Role>            roleManager,
                                UserManager<User>            userManager,
-                               ILogger<RoleAndPolicySeeder> logger
+                               ILogger<RoleAndPolicySeeder> logger,
+                               IPublishEndpoint             publishEndpoint
     ) {
-        _roleManager = roleManager;
-        _userManager = userManager;
-        _logger      = logger;
+        _roleManager     = roleManager;
+        _userManager     = userManager;
+        _logger          = logger;
+        _publishEndpoint = publishEndpoint;
     }
 
     public async Task SeedAsync() {
@@ -125,6 +130,13 @@ public class RoleAndPolicySeeder : IRoleAndPolicySeeder {
                                          userData.Role, userData.Email,
                                          string.Join(", ", roleResult.Errors.Select(e => e.Description)));
                     }
+
+                    await _publishEndpoint.Publish(new UserRegisteredEvent {
+                                                                               UserId       = user.Id,
+                                                                               Email        = user.Email,
+                                                                               UserName     = user.UserName,
+                                                                               RegisteredAt = DateTime.UtcNow
+                                                                           });
                 }
                 else {
                     _logger.LogError("Failed to create default user '{Email}': {Errors}",

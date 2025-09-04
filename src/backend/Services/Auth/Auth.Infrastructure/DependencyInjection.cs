@@ -6,6 +6,7 @@ using Auth.Infrastructure.Contexts;
 using Auth.Infrastructure.Options;
 using Auth.Infrastructure.Repositories;
 using Auth.Infrastructure.Services;
+using Auth.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -35,6 +36,7 @@ public static class DependencyInjection {
 
 
         services.AddScoped<IUnitOfWork>(srv => srv.GetRequiredService<AuthDbContext>());
+
         #endregion
 
 
@@ -115,6 +117,13 @@ public static class DependencyInjection {
                           .AsImplementedInterfaces()
                           .WithScopedLifetime()
                      );
+
+        #endregion
+
+        #region MassTransit
+
+        services.AddMassTransitConfiguration(configuration);
+
         #endregion
 
         return services;

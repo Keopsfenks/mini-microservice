@@ -129,7 +129,16 @@ export default function LoginPage() {
           </button>
 
           <div className="text-center">
-            <p className="text-xs text-gray-500">
+            <p className="text-sm text-gray-600 mt-4">
+              Don&apos;t have an account?{' '}
+              <a 
+                href="/auth/register" 
+                className="font-medium text-blue-600 hover:text-blue-500 transition-colors"
+              >
+                Sign up here
+              </a>
+            </p>
+            <p className="text-xs text-gray-500 mt-2">
               Demo credentials: admin@kayra.com / Admin123!
             </p>
           </div>

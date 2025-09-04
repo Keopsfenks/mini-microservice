@@ -53,9 +53,9 @@ public class LogEventPublisher : ILogEventPublisher, IDisposable {
     public Task PublishLogEventAsync(LogEvent logEvent, CancellationToken cancellationToken = default) {
         try {
             var message = JsonSerializer.Serialize(logEvent, new JsonSerializerOptions {
-                                                                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                                                                 WriteIndented        = true
-                                                             });
+                                                                     PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                                                                     WriteIndented        = true
+                                                                 });
 
             var body = Encoding.UTF8.GetBytes(message);
 

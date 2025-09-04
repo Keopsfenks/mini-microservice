@@ -11,10 +11,11 @@ public abstract class Entity {
     public Guid Id { get; init; }
 
     #region Audit Log
-    public DateTimeOffset  CreateAt       { get; set; }
-    public DateTimeOffset? UpdateAt       { get; set; }
-    public bool            IsDeleted      { get; set; }
-    public DateTimeOffset? DeleteAt       { get; set; }
+
+    public DateTimeOffset  CreateAt  { get; set; }
+    public DateTimeOffset? UpdateAt  { get; set; }
+    public bool            IsDeleted { get; set; }
+    public DateTimeOffset? DeleteAt  { get; set; }
 
     #endregion
 }

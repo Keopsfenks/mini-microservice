@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
       {
         source: '/api/:path*',
         destination: process.env.NODE_ENV === 'production' 
-          ? 'http://api-gateway:80/api/:path*'  // Docker internal network
+          ? 'http://api-gateway:5000/api/:path*'  // Docker internal network
           : 'http://localhost:5000/api/:path*'   // Local development
       }
     ];
@@ -53,7 +53,7 @@ const nextConfig: NextConfig = {
 
   env: {
     API_GATEWAY_URL: process.env.NODE_ENV === 'production' 
-      ? 'http://api-gateway:80' 
+      ? 'http://api-gateway:5000' 
       : 'http://localhost:5000'
   },
 

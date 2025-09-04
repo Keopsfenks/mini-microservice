@@ -6,6 +6,14 @@ export interface LoginCredentials {
   password: string;
 }
 
+export interface RegisterCredentials {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  username: string;
+}
+
 export interface LoginResponse {
   accessToken: string;
   refreshToken: string;
@@ -34,7 +42,7 @@ function parseJwt(token: string) {
       return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
     }).join(''));
     return JSON.parse(jsonPayload);
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -51,6 +59,11 @@ class AuthService {
     return response.data;
   }
 
+  async register(credentials: RegisterCredentials): Promise<User> {
+    const response = await apiClient.post<User>('/api/auth/register', credentials);
+    return response.data;
+  }
+
   async logout(): Promise<void> {
     try {
       await apiClient.post('/api/auth/logout', {
@@ -62,7 +75,7 @@ class AuthService {
       Cookies.remove('accessToken');
       Cookies.remove('refreshToken');
       Cookies.remove('user');
-      window.location.href = '/login';
+      window.location.href = '/auth/login';
     }
   }
 

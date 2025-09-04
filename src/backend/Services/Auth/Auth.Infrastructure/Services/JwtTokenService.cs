@@ -12,16 +12,16 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Auth.Infrastructure.Services;
 
-public class JwtTokenService : IJwtTokenService {
-    private readonly JwtOptions                _jwtOptions;
-    private readonly UserManager<User>         _userManager;
-    private readonly RoleManager<Role>         _roleManager;
-    private readonly IAuthRepository<Session>  _sessionRepository;
+public sealed class JwtTokenService : IJwtTokenService {
+    private readonly JwtOptions               _jwtOptions;
+    private readonly UserManager<User>        _userManager;
+    private readonly RoleManager<Role>        _roleManager;
+    private readonly IAuthRepository<Session> _sessionRepository;
 
-    public JwtTokenService(IOptions<JwtOptions>       jwtOptions,
-                           UserManager<User>          userManager,
-                           RoleManager<Role>          roleManager,
-                           IAuthRepository<Session>   sessionRepository
+    public JwtTokenService(IOptions<JwtOptions>     jwtOptions,
+                           UserManager<User>        userManager,
+                           RoleManager<Role>        roleManager,
+                           IAuthRepository<Session> sessionRepository
     ) {
         _jwtOptions        = jwtOptions.Value;
         _userManager       = userManager;
@@ -71,50 +71,62 @@ public class JwtTokenService : IJwtTokenService {
         return Convert.ToBase64String(randomNumber);
     }
 
-    public async Task<Session> CreateSessionAsync(Guid userId, string? ipAddress = null, string? userAgent = null, CancellationToken cancellationToken = default) {
+    public async Task<Session> CreateSessionAsync(Guid              userId,
+                                                  string?           ipAddress         = null,
+                                                  string?           userAgent         = null,
+                                                  CancellationToken cancellationToken = default
+    ) {
         var refreshToken = GenerateRefreshToken();
         var session = new Session {
-            UserId = userId,
-            RefreshToken = refreshToken,
-            ExpiresAt = DateTime.UtcNow.AddDays(_jwtOptions.RefreshTokenExpiryDays),
-            IpAddress = ipAddress,
-            UserAgent = userAgent
-        };
+                                      UserId       = userId,
+                                      RefreshToken = refreshToken,
+                                      ExpiresAt    = DateTime.UtcNow.AddDays(_jwtOptions.RefreshTokenExpiryDays),
+                                      IpAddress    = ipAddress,
+                                      UserAgent    = userAgent
+                                  };
 
         await _sessionRepository.AddAsync(session, cancellationToken);
         return session;
     }
 
-    public async Task<Session?> GetActiveSessionAsync(string refreshToken, CancellationToken cancellationToken = default) {
+    public async Task<Session?> GetActiveSessionAsync(string            refreshToken,
+                                                      CancellationToken cancellationToken = default
+    ) {
         return await _sessionRepository.FirstOrDefaultAsync(
-            s => s.RefreshToken == refreshToken && s.IsActive,
-            cancellationToken
-        );
+                                                            s => s.RefreshToken == refreshToken && s.IsActive,
+                                                            cancellationToken
+                                                           );
     }
 
-    public async Task RevokeSessionAsync(string refreshToken, string reason = "Manual revocation", CancellationToken cancellationToken = default) {
+    public async Task RevokeSessionAsync(string            refreshToken,
+                                         string            reason            = "Manual revocation",
+                                         CancellationToken cancellationToken = default
+    ) {
         var session = await _sessionRepository.FirstOrDefaultAsync(
-            s => s.RefreshToken == refreshToken,
-            cancellationToken
-        );
+                                                                   s => s.RefreshToken == refreshToken,
+                                                                   cancellationToken
+                                                                  );
 
         if (session != null) {
-            session.IsRevoked = true;
+            session.IsRevoked     = true;
             session.RevokedReason = reason;
-            session.RevokedAt = DateTime.UtcNow;
+            session.RevokedAt     = DateTime.UtcNow;
             _sessionRepository.Update(session);
         }
     }
 
-    public async Task RevokeAllUserSessionsAsync(Guid userId, string reason = "Logout all sessions", CancellationToken cancellationToken = default) {
+    public async Task RevokeAllUserSessionsAsync(Guid              userId,
+                                                 string            reason            = "Logout all sessions",
+                                                 CancellationToken cancellationToken = default
+    ) {
         var sessions = _sessionRepository.Where(s => s.UserId == userId && !s.IsRevoked);
-        
+
         foreach (var session in sessions) {
-            session.IsRevoked = true;
+            session.IsRevoked     = true;
             session.RevokedReason = reason;
-            session.RevokedAt = DateTime.UtcNow;
+            session.RevokedAt     = DateTime.UtcNow;
         }
-        
+
         _sessionRepository.UpdateRange(sessions.ToList());
     }
 
@@ -143,7 +155,9 @@ public class JwtTokenService : IJwtTokenService {
         return principal;
     }
 
-    public async Task<bool> ValidateRefreshTokenAsync(string refreshToken, CancellationToken cancellationToken = default) {
+    public async Task<bool> ValidateRefreshTokenAsync(string            refreshToken,
+                                                      CancellationToken cancellationToken = default
+    ) {
         return !string.IsNullOrEmpty(refreshToken);
     }
 }

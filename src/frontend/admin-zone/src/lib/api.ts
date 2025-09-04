@@ -40,7 +40,7 @@ class ApiClient {
           Cookies.remove('accessToken');
           Cookies.remove('refreshToken');
           Cookies.remove('user');
-          window.location.href = '/login';
+          window.location.href = '/auth/login';
         }
         return Promise.reject(error);
       }

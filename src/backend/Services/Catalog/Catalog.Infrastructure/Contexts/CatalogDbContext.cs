@@ -1,3 +1,4 @@
+using System.Security.Authentication;
 using System.Security.Claims;
 using Catalog.Domain.Abstractions;
 using Catalog.Domain.Database;
@@ -12,8 +13,45 @@ namespace Catalog.Infrastructure.Contexts;
 /// Ana veritabanı bağlamını temsil eder.
 /// </summary>
 public sealed class CatalogDbContext : DbContext, IUnitOfWork {
-    public CatalogDbContext(DbContextOptions options)
-        : base(options) { }
+    #region Dependencies
+
+    private readonly IHttpContextAccessor? _httpContextAccessor;
+
+    #endregion
+
+
+    #region Connection
+
+    private string? ConnectionString { get; set; }
+
+    private string CreateConnectionString(Guid? userId) {
+        return $"Host=postgres;Database=catalogdb_{userId:N};Username=postgres_user;Password=postgres_pass123";
+    }
+
+    public CatalogDbContext(Guid? userId) {
+        ConnectionString = CreateConnectionString(userId);
+    }
+
+    public CatalogDbContext(IHttpContextAccessor httpContextAccessor) {
+        if (httpContextAccessor.HttpContext is null)
+            return;
+
+        _httpContextAccessor = httpContextAccessor;
+
+        var userId = Guid.Parse(httpContextAccessor.HttpContext.User.Claims
+                                    .First(p => p.Type == ClaimTypes.NameIdentifier).Value);
+
+        if (userId == Guid.Empty)
+            throw new AuthenticationException("User is not authenticated.");
+
+        ConnectionString = CreateConnectionString(userId);
+    }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) {
+        optionsBuilder.UseNpgsql(ConnectionString);
+    }
+
+    #endregion
 
 
     #region Models

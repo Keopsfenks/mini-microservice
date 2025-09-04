@@ -5,7 +5,7 @@ namespace Logger.Application.Dtos;
 /// <summary>
 /// Data transfer object for creating log entries
 /// </summary>
-public record CreateLogEntryDto {
+public sealed record CreateLogEntryDto {
     public LogLevel                    Level         { get; init; }
     public LogSource                   Source        { get; init; }
     public string                      Message       { get; init; } = string.Empty;

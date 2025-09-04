@@ -14,28 +14,30 @@ namespace Auth.Infrastructure.Contexts;
 public sealed class AuthDbContext : IdentityDbContext<User, Role, Guid>, IUnitOfWork {
     public AuthDbContext(DbContextOptions options)
         : base(options) { }
+
     public DbSet<Session> Sessions { get; set; } = default!;
+
     #region ModelCreating
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) {
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<Session>(entity => {
-            entity.HasKey(s => s.Id);
-            entity.Property(s => s.RefreshToken).IsRequired().HasMaxLength(512);
-            entity.Property(s => s.IpAddress).HasMaxLength(45);
-            entity.Property(s => s.UserAgent).HasMaxLength(1000);
-            entity.Property(s => s.RevokedReason).HasMaxLength(500);
-            
-            entity.HasOne(s => s.User)
-                  .WithMany(u => u.Sessions)
-                  .HasForeignKey(s => s.UserId)
-                  .OnDelete(DeleteBehavior.Cascade);
-                  
-            entity.HasIndex(s => s.RefreshToken).IsUnique();
-            entity.HasIndex(s => s.UserId);
-            entity.HasIndex(s => new { s.UserId, s.IsRevoked });
-        });
+                                         entity.HasKey(s => s.Id);
+                                         entity.Property(s => s.RefreshToken).IsRequired().HasMaxLength(512);
+                                         entity.Property(s => s.IpAddress).HasMaxLength(45);
+                                         entity.Property(s => s.UserAgent).HasMaxLength(1000);
+                                         entity.Property(s => s.RevokedReason).HasMaxLength(500);
+
+                                         entity.HasOne(s => s.User)
+                                             .WithMany(u => u.Sessions)
+                                             .HasForeignKey(s => s.UserId)
+                                             .OnDelete(DeleteBehavior.Cascade);
+
+                                         entity.HasIndex(s => s.RefreshToken).IsUnique();
+                                         entity.HasIndex(s => s.UserId);
+                                         entity.HasIndex(s => new { s.UserId, s.IsRevoked });
+                                     });
     }
 
     #endregion

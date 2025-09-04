@@ -14,13 +14,13 @@ using TS.Result;
 namespace Catalog.Application.Features.Commands.Categories;
 
 public sealed record UpdateCategoryRequest(
-    Guid Id,
+    Guid    Id,
     string? Name,
     string? Description,
     string? Color,
     string? Icon,
-    Guid? ParentCategoryId,
-    bool IsActive = true
+    Guid?   ParentCategoryId,
+    bool    IsActive = true
 ) : IRequest<Result<CategoryDto>>;
 
 file sealed class Validator : AbstractValidator<UpdateCategoryRequest> {
@@ -49,47 +49,51 @@ file sealed class Validator : AbstractValidator<UpdateCategoryRequest> {
 
 internal sealed class UpdateCategoryHandler(
     ICatalogRepository<Category> repository,
-    IUnitOfWork database,
-    IEventPublisher eventPublisher) : IRequestHandler<UpdateCategoryRequest, Result<CategoryDto>> {
+    IUnitOfWork                  database,
+    IEventPublisher              eventPublisher
+) : IRequestHandler<UpdateCategoryRequest, Result<CategoryDto>> {
     public async Task<Result<CategoryDto>> Handle(UpdateCategoryRequest request, CancellationToken cancellationToken) {
         Category? category = await repository.FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
 
         if (category is null)
             return ((int)HttpStatusCode.NotFound, "Kategori bulunamadı.");
-        
-        category.Name = request.Name ?? category.Name;
-        category.Description = request.Description ?? category.Description;
-        category.Color = request.Color ?? category.Color;
-        category.Icon = request.Icon ?? category.Icon;
+
+        category.Name             = request.Name             ?? category.Name;
+        category.Description      = request.Description      ?? category.Description;
+        category.Color            = request.Color            ?? category.Color;
+        category.Icon             = request.Icon             ?? category.Icon;
         category.ParentCategoryId = request.ParentCategoryId ?? category.ParentCategoryId;
-        category.IsActive = request.IsActive;
+        category.IsActive         = request.IsActive;
 
         var result = repository.Update(category);
-        
+
         if (result.State != EntityState.Modified)
             return ((int)HttpStatusCode.InternalServerError, "Kategori güncellenemedi.");
 
         await database.SaveChangesAsync(cancellationToken);
 
         // Publish event
-        var @event = new CategoryUpdatedEvent
-        {
-            CategoryId = result.Entity.Id,
-            CategoryName = result.Entity.Name,
-            Description = result.Entity.Description,
-            Changes = new Dictionary<string, object>
-            {
-                ["Name"] = request.Name ?? result.Entity.Name,
-                ["Description"] = request.Description ?? result.Entity.Description,
-                ["Color"] = request.Color ?? result.Entity.Color,
-                ["Icon"] = request.Icon ?? result.Entity.Icon,
-                ["ParentCategoryId"] = request.ParentCategoryId ?? result.Entity.ParentCategoryId
-            }
-        };
+        var @event = new CategoryUpdatedEvent {
+                                                  CategoryId   = result.Entity.Id,
+                                                  CategoryName = result.Entity.Name,
+                                                  Description  = result.Entity.Description,
+                                                  Changes = new Dictionary<string, object> {
+                                                                ["Name"] = request.Name ??
+                                                                    result.Entity.Name,
+                                                                ["Description"] = request.Description ??
+                                                                    result.Entity.Description,
+                                                                ["Color"] = request.Color ??
+                                                                    result.Entity.Color,
+                                                                ["Icon"] = request.Icon ??
+                                                                    result.Entity.Icon,
+                                                                ["ParentCategoryId"] = request.ParentCategoryId ??
+                                                                    result.Entity.ParentCategoryId
+                                                            }
+                                              };
 
         await eventPublisher.PublishAsync(@event, cancellationToken);
 
         CategoryDto dto = result.Entity.Adapt<CategoryDto>();
         return dto;
     }
-} 
+}

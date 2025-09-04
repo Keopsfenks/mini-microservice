@@ -12,9 +12,13 @@ public class LoggerService : ILoggerService {
         _logger = logger;
     }
 
-    public async Task LogAsync(LogLevel level, LogSource source, string message, Dictionary<string, object>? properties = null) {
+    public async Task LogAsync(LogLevel                    level,
+                               LogSource                   source,
+                               string                      message,
+                               Dictionary<string, object>? properties = null
+    ) {
         var logMessage = $"[{source}] {message}";
-        
+
         switch (level) {
             case LogLevel.Trace:
                 _logger.LogTrace(logMessage);
@@ -39,12 +43,17 @@ public class LoggerService : ILoggerService {
         await Task.CompletedTask;
     }
 
-    public async Task LogErrorAsync(LogSource source, string message, Exception? exception = null, Dictionary<string, object>? properties = null) {
+    public async Task LogErrorAsync(LogSource                   source,
+                                    string                      message,
+                                    Exception?                  exception  = null,
+                                    Dictionary<string, object>? properties = null
+    ) {
         var logMessage = $"[{source}] {message}";
-        
+
         if (exception != null) {
             _logger.LogError(exception, logMessage);
-        } else {
+        }
+        else {
             _logger.LogError(logMessage);
         }
 
@@ -55,7 +64,10 @@ public class LoggerService : ILoggerService {
         await LogAsync(LogLevel.Warning, source, message, properties);
     }
 
-    public async Task LogInformationAsync(LogSource source, string message, Dictionary<string, object>? properties = null) {
+    public async Task LogInformationAsync(LogSource                   source,
+                                          string                      message,
+                                          Dictionary<string, object>? properties = null
+    ) {
         await LogAsync(LogLevel.Information, source, message, properties);
     }
 }

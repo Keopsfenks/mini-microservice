@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Catalog.Application.Repositories;
 
-
 /// <summary>
 /// Generic repository for catalog entities
 /// </summary>

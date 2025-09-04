@@ -6,10 +6,16 @@ const nextConfig: NextConfig = {
       {
         source: '/api/:path*',
         destination: process.env.NODE_ENV === 'production' 
-          ? 'http://api-gateway:80/api/:path*'  // Docker internal network
+          ? 'http://api-gateway:5000/api/:path*'  // Docker internal network
           : 'http://localhost:5000/api/:path*'   // Local development
       },
-      // Multi-zone rewrite for cart
+      // Multi-zone rewrite for cart - exact match first
+      {
+        source: '/cart',
+        destination: process.env.NODE_ENV === 'production'
+          ? 'http://cart-zone:3001/'           // Docker internal network
+          : 'http://localhost:3001/'           // Local development
+      },
       {
         source: '/cart/:path*',
         destination: process.env.NODE_ENV === 'production'
@@ -18,22 +24,16 @@ const nextConfig: NextConfig = {
       },
       // Admin zone rewrites
       {
-        source: '/admin/:path*',
-        destination: process.env.NODE_ENV === 'production'
-          ? 'http://admin-zone:3002/:path*'     // Docker internal network
-          : 'http://localhost:3002/:path*'      // Local development
-      },
-      {
-        source: '/cart',
-        destination: process.env.NODE_ENV === 'production'
-          ? 'http://cart-zone:3001/'           // Docker internal network
-          : 'http://localhost:3001/'           // Local development
-      },
-      {
         source: '/admin',
         destination: process.env.NODE_ENV === 'production'
           ? 'http://admin-zone:3002/'           // Docker internal network
           : 'http://localhost:3002/'           // Local development
+      },
+      {
+        source: '/admin/:path*',
+        destination: process.env.NODE_ENV === 'production'
+          ? 'http://admin-zone:3002/:path*'     // Docker internal network
+          : 'http://localhost:3002/:path*'      // Local development
       }
     ];
   },
@@ -80,7 +80,7 @@ const nextConfig: NextConfig = {
 
   env: {
     API_GATEWAY_URL: process.env.NODE_ENV === 'production' 
-      ? 'http://api-gateway:80' 
+      ? 'http://api-gateway:5000' 
       : 'http://localhost:5000',
     CART_ZONE_URL: process.env.NODE_ENV === 'production'
       ? '/cart'

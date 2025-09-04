@@ -9,13 +9,15 @@ using TS.Result;
 
 namespace Catalog.Application.Features.Commands.Categories;
 
-public sealed record ResultByIdCategory(Guid Id)
+public sealed record ResultByIdCategory(
+    Guid Id
+)
     : IRequest<Result<CategoryDto>>;
-    
-internal sealed record ResultByIdCategoryHandler
-    (ICatalogRepository<Category> CategoryRepository)
-    : IRequestHandler<ResultByIdCategory, Result<CategoryDto>>
-{
+
+internal sealed record ResultByIdCategoryHandler(
+    ICatalogRepository<Category> CategoryRepository
+)
+    : IRequestHandler<ResultByIdCategory, Result<CategoryDto>> {
     public async Task<Result<CategoryDto>> Handle(ResultByIdCategory request, CancellationToken cancellationToken) {
         Category? category
             = await CategoryRepository.Where(x => x.Id == request.Id).Include(x => x.ParentCategory)

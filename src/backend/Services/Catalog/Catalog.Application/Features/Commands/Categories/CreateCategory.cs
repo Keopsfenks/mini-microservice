@@ -14,11 +14,12 @@ using TS.Result;
 namespace Catalog.Application.Features.Commands.Categories;
 
 public sealed record CreateCategoryRequest(
-    string Name,
+    string  Name,
     string? Description,
     string? Color,
     string? Icon,
-    Guid? ParentCategoryId) : IRequest<Result<CategoryDto>>;
+    Guid?   ParentCategoryId
+) : IRequest<Result<CategoryDto>>;
 
 file sealed class Validator : AbstractValidator<CreateCategoryRequest> {
     public Validator() {
@@ -45,40 +46,41 @@ file sealed class Validator : AbstractValidator<CreateCategoryRequest> {
 
 internal sealed record CreateCategoryHandler(
     ICatalogRepository<Category> Repository,
-    IUnitOfWork Database,
-    IEventPublisher EventPublisher) : IRequestHandler<CreateCategoryRequest, Result<CategoryDto>> {
+    IUnitOfWork                  Database,
+    IEventPublisher              EventPublisher
+) : IRequestHandler<CreateCategoryRequest, Result<CategoryDto>> {
     public async Task<Result<CategoryDto>> Handle(CreateCategoryRequest request, CancellationToken cancellationToken) {
         var entity = await Repository.AnyAsync(
-            x => x.Name == request.Name && x.ParentCategoryId == request.ParentCategoryId,
-            cancellationToken);
+                                               x => x.Name             == request.Name &&
+                                                    x.ParentCategoryId == request.ParentCategoryId,
+                                               cancellationToken);
 
         if (entity)
             return ((int)HttpStatusCode.Conflict, "Bu isimde bir kategori zaten var.");
-        
+
         var category = new Category(request.Name, request.Description) {
-            Color = request.Color,
-            Icon = request.Icon,
-            ParentCategoryId = request.ParentCategoryId
-        };
+                                                                           Color            = request.Color,
+                                                                           Icon             = request.Icon,
+                                                                           ParentCategoryId = request.ParentCategoryId
+                                                                       };
 
         var result = await Repository.AddAsync(category, cancellationToken);
 
         if (result.State != EntityState.Added)
             return ((int)HttpStatusCode.InternalServerError, "Kategori oluşturulamadı.");
-        
+
         await Database.SaveChangesAsync(cancellationToken);
 
         // Publish event
-        var @event = new CategoryCreatedEvent
-        {
-            CategoryId = result.Entity.Id,
-            CategoryName = result.Entity.Name,
-            Description = result.Entity.Description
-        };
+        var @event = new CategoryCreatedEvent {
+                                                  CategoryId   = result.Entity.Id,
+                                                  CategoryName = result.Entity.Name,
+                                                  Description  = result.Entity.Description
+                                              };
 
         await EventPublisher.PublishAsync(@event, cancellationToken);
-        
+
         CategoryDto dto = result.Entity.Adapt<CategoryDto>();
         return dto;
     }
-} 
+}

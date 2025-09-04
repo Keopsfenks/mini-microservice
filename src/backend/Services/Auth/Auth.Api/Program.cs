@@ -9,7 +9,7 @@ using Serilog;
 var builder = WebApplication.CreateBuilder(args);
 
 Log.Logger = new LoggerConfiguration()
-    .WriteTo.Console()  // Konsola log yaz
+    .WriteTo.Console() // Konsola log yaz
     .WriteTo.File("logs/catalog-.log", rollingInterval: RollingInterval.Day)
     .CreateLogger();
 
@@ -39,10 +39,8 @@ app.Lifetime.ApplicationStopped.Register(() => Log.Information("Uygulama Durduru
 app.UseSerilogRequestLogging();
 
 // Database migration and seed
-using (var scope = app.Services.CreateScope())
-{
-    try
-    {
+using (var scope = app.Services.CreateScope()) {
+    try {
         // Run database migrations
         var context = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
         await context.Database.MigrateAsync();
@@ -53,8 +51,7 @@ using (var scope = app.Services.CreateScope())
         await seeder.SeedAsync();
         Log.Information("Seed data completed successfully for Auth service");
     }
-    catch (Exception ex)
-    {
+    catch (Exception ex) {
         Log.Error(ex, "An error occurred while migrating or seeding the database for Auth service");
         throw;
     }

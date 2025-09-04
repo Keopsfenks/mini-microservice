@@ -51,8 +51,8 @@ file sealed class Validator : AbstractValidator<CreateProductRequest> {
 
 internal sealed record CreateProductHandler(
     ICatalogRepository<Product> Repository,
-    IUnitOfWork                Database,
-    IEventPublisher            EventPublisher
+    IUnitOfWork                 Database,
+    IEventPublisher             EventPublisher
 ) : IRequestHandler<CreateProductRequest, Result<ProductDto>> {
     public async Task<Result<ProductDto>> Handle(CreateProductRequest request, CancellationToken cancellationToken) {
         var entity = await Repository.AnyAsync(
@@ -68,10 +68,10 @@ internal sealed record CreateProductHandler(
                                                                         Barcode     = request.Barcode,
                                                                         Brand       = request.Brand,
                                                                         Type = new ProductStatus {
-                                                                                       VariantType = request.Type
-                                                                                           .VariantType,
-                                                                                       Value = request.Type.Value
-                                                                                   },
+                                                                                   VariantType = request.Type
+                                                                                       .VariantType,
+                                                                                   Value = request.Type.Value
+                                                                               },
                                                                     };
 
         var result = await Repository.AddAsync(product, cancellationToken);
@@ -82,15 +82,14 @@ internal sealed record CreateProductHandler(
         await Database.SaveChangesAsync(cancellationToken);
 
         // Publish event
-        var @event = new ProductCreatedEvent
-        {
-            ProductId = result.Entity.Id,
-            ProductName = result.Entity.Name,
-            CategoryId = result.Entity.CategoryId,
-            BasePrice = result.Entity.BasePrice,
-            Brand = result.Entity.Brand,
-            Barcode = result.Entity.Barcode
-        };
+        var @event = new ProductCreatedEvent {
+                                                 ProductId   = result.Entity.Id,
+                                                 ProductName = result.Entity.Name,
+                                                 CategoryId  = result.Entity.CategoryId,
+                                                 BasePrice   = result.Entity.BasePrice,
+                                                 Brand       = result.Entity.Brand,
+                                                 Barcode     = result.Entity.Barcode
+                                             };
 
         await EventPublisher.PublishAsync(@event, cancellationToken);
 

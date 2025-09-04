@@ -15,9 +15,9 @@ public static class ProductModule {
         #region CRUD Operations
 
         group.MapPost(string.Empty,
-                      async ([FromServices] ISender    sender,
-                             CreateProductRequest request,
-                             CancellationToken         cancellationToken
+                      async ([FromServices] ISender sender,
+                             CreateProductRequest   request,
+                             CancellationToken      cancellationToken
                       ) => {
                           var response = await sender.Send(request, cancellationToken);
                           return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
@@ -26,10 +26,10 @@ public static class ProductModule {
             .Produces<Result<ProductDto>>();
 
         group.MapPut("{id:guid}",
-                     async ([FromServices] ISender    sender,
-                            Guid                      id,
-                            UpdateProductRequest request,
-                            CancellationToken         cancellationToken
+                     async ([FromServices] ISender sender,
+                            Guid                   id,
+                            UpdateProductRequest   request,
+                            CancellationToken      cancellationToken
                      ) => {
                          request = request with { Id = id };
                          var response = await sender.Send(request, cancellationToken);

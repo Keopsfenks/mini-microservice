@@ -22,47 +22,46 @@ public class LogController : ControllerBase {
     [HttpPost("entries")]
     public async Task<IActionResult> CreateLogEntry([FromBody] CreateLogEntryDto request) {
         var command = new CreateLogEntryRequest(
-            request.Level,
-            request.Source,
-            request.Message,
-            request.Exception,
-            request.StackTrace,
-            request.RequestPath,
-            request.RequestMethod,
-            request.UserAgent,
-            request.IpAddress,
-            request.UserId,
-            request.CorrelationId,
-            request.Properties
-        );
+                                                request.Level,
+                                                request.Source,
+                                                request.Message,
+                                                request.Exception,
+                                                request.StackTrace,
+                                                request.RequestPath,
+                                                request.RequestMethod,
+                                                request.UserAgent,
+                                                request.IpAddress,
+                                                request.UserId,
+                                                request.CorrelationId,
+                                                request.Properties
+                                               );
 
         var result = await _mediator.Send(command);
         return Ok(result);
     }
 
     [HttpGet("entries")]
-    public async Task<IActionResult> GetLogEntries(
-        [FromQuery] LogLevel? level = null,
-        [FromQuery] LogSource? source = null,
-        [FromQuery] string? messageFilter = null,
-        [FromQuery] DateTimeOffset? startDate = null,
-        [FromQuery] DateTimeOffset? endDate = null,
-        [FromQuery] string? userId = null,
-        [FromQuery] string? correlationId = null,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 50) {
-        
+    public async Task<IActionResult> GetLogEntries([FromQuery] LogLevel?       level         = null,
+                                                   [FromQuery] LogSource?      source        = null,
+                                                   [FromQuery] string?         messageFilter = null,
+                                                   [FromQuery] DateTimeOffset? startDate     = null,
+                                                   [FromQuery] DateTimeOffset? endDate       = null,
+                                                   [FromQuery] string?         userId        = null,
+                                                   [FromQuery] string?         correlationId = null,
+                                                   [FromQuery] int             page          = 1,
+                                                   [FromQuery] int             pageSize      = 50
+    ) {
         var query = new GetLogEntriesRequest(
-            level,
-            source,
-            messageFilter,
-            startDate,
-            endDate,
-            userId,
-            correlationId,
-            page,
-            pageSize
-        );
+                                             level,
+                                             source,
+                                             messageFilter,
+                                             startDate,
+                                             endDate,
+                                             userId,
+                                             correlationId,
+                                             page,
+                                             pageSize
+                                            );
 
         var result = await _mediator.Send(query);
         return Ok(result);
@@ -76,7 +75,7 @@ public class LogController : ControllerBase {
 
     [HttpGet("filters")]
     public async Task<IActionResult> GetLogFilters([FromQuery] string? userId = null) {
-        var query = new GetLogFiltersRequest(userId);
+        var query  = new GetLogFiltersRequest(userId);
         var result = await _mediator.Send(query);
         return Ok(result);
     }

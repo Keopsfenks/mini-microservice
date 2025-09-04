@@ -1,4 +1,4 @@
-﻿using Domain.Abstractions;
+﻿using Catalog.Domain.Abstractions;
 
 namespace Catalog.Application.Dtos;
 

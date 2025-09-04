@@ -1,4 +1,4 @@
-﻿using Auth.Application.Dtos;
+using Auth.Application.Dtos;
 using Auth.Application.Features.Authentication.Commands;
 using MediatR;
 using TS.Result;
@@ -42,5 +42,12 @@ public static class AuthModule {
                           return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
                       })
             .Produces<Result<bool>>();
+
+        group.MapPost("register",
+                      async (ISender sender, RegisterRequest request, CancellationToken cancellationToken) => {
+                          var response = await sender.Send(request, cancellationToken);
+                          return response.IsSuccessful ? Results.Ok(response) : Results.InternalServerError(response);
+                      })
+            .Produces<Result<UserDto>>();
     }
 }

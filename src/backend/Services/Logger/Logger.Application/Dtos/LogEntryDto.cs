@@ -5,7 +5,7 @@ namespace Logger.Application.Dtos;
 /// <summary>
 /// Data transfer object for log entries
 /// </summary>
-public record LogEntryDto {
+public sealed record LogEntryDto {
     public Guid                        Id            { get; init; }
     public LogLevel                    Level         { get; init; }
     public LogSource                   Source        { get; init; }

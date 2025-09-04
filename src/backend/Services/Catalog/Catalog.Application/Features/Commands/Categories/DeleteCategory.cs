@@ -18,8 +18,8 @@ public sealed record DeleteCategoryRequest(
 
 internal sealed record DeleteCategoryHandler(
     ICatalogRepository<Category> Repository,
-    IUnitOfWork                 Database,
-    IEventPublisher             EventPublisher
+    IUnitOfWork                  Database,
+    IEventPublisher              EventPublisher
 ) : IRequestHandler<DeleteCategoryRequest, Result<CategoryDto>> {
     public async Task<Result<CategoryDto>> Handle(DeleteCategoryRequest request, CancellationToken cancellationToken) {
         var entity = await Repository.FirstOrDefaultAsync(x => x.Id == request.Id,
@@ -39,11 +39,10 @@ internal sealed record DeleteCategoryHandler(
             return ((int)HttpStatusCode.InternalServerError, "Kategori silinirken bir hata oluştu.");
 
         // Publish event
-        var @event = new CategoryDeletedEvent
-        {
-            CategoryId = entity.Id,
-            CategoryName = entity.Name
-        };
+        var @event = new CategoryDeletedEvent {
+                                                  CategoryId   = entity.Id,
+                                                  CategoryName = entity.Name
+                                              };
 
         await EventPublisher.PublishAsync(@event, cancellationToken);
 

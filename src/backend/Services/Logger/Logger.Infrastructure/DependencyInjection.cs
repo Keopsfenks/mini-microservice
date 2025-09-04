@@ -56,7 +56,7 @@ public static class DependencyInjection {
         services.AddSingleton<IElasticsearchService, ElasticsearchService>();
         services.AddSingleton<ISeqService, SeqService>();
         services.AddHostedService<RabbitMqEventConsumer>();
-        
+
         // RabbitMQ Log Consumer servisleri
         services.AddScoped<ILogEventConsumer, LogEventConsumer>();
         services.AddHostedService<RabbitMqLogConsumerService>();

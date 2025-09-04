@@ -1,17 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  async rewrites() {
-    return [
-      {
-        source: '/api/:path*',
-        destination: process.env.NODE_ENV === 'production' 
-          ? 'http://api-gateway:80/api/:path*'  // Docker internal network
-          : 'http://localhost:5000/api/:path*'   // Local development
-      }
-    ];
-  },
-
+  // Multi-zone configuration 
+  basePath: '',  // Development'ta basePath kullanma
+  assetPrefix: process.env.NODE_ENV === 'production' ? '/cart' : 'http://localhost:3001',
+  
+  // Standalone output for Docker
+  output: 'standalone',
+  
   // CORS ve proxy ayarları
   async headers() {
     return [
@@ -33,39 +29,6 @@ const nextConfig: NextConfig = {
         ],
       },
     ];
-  },
-
-  // Multi-zone configuration - Production'da basePath kaldırıldı
-  basePath: '', // Hem development hem production'da boş
-  assetPrefix: '', // Hem development hem production'da boş
- 
-  // Standalone output for Docker
-  output: 'standalone',
-  
-  // Production optimizations
-  poweredByHeader: false,
-  compress: true,
- 
-  experimental: {
-    optimizePackageImports: ['lucide-react']
-  },
-  
-  transpilePackages: ['@tanstack/react-query'],
-
-  env: {
-    API_GATEWAY_URL: process.env.NODE_ENV === 'production' 
-      ? 'http://api-gateway:80' 
-      : 'http://localhost:5000'
-  },
-
-  // TypeScript config
-  typescript: {
-    ignoreBuildErrors: false,
-  },
-  
-  // ESLint config
-  eslint: {
-    ignoreDuringBuilds: false,
   },
 };
 

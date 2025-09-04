@@ -9,9 +9,10 @@ using Microsoft.EntityFrameworkCore;
 namespace Logger.Infrastructure.Contexts;
 
 public class LoggerDbContext : DbContext, IUnitOfWork {
-    public LoggerDbContext(DbContextOptions<LoggerDbContext> options) : base(options) { }
+    public LoggerDbContext(DbContextOptions<LoggerDbContext> options)
+        : base(options) { }
 
-    public DbSet<LogEntry> LogEntries { get; set; }
+    public DbSet<LogEntry>  LogEntries { get; set; }
     public DbSet<LogFilter> LogFilters { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) {
@@ -24,7 +25,7 @@ public class LoggerDbContext : DbContext, IUnitOfWork {
 
     #region SaveChangesAsync
 
-        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) {
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) {
         var entries = ChangeTracker.Entries<Entity>();
 
         foreach (var entry in entries) {

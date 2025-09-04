@@ -1,8 +1,6 @@
-namespace Domain.Abstractions;
-
+namespace Catalog.Domain.Abstractions;
 
 public abstract class EntityDto {
-
     public Guid            Id             { get; set; }
     public bool            IsActive       { get; set; }
     public DateTimeOffset  CreateAt       { get; set; }
