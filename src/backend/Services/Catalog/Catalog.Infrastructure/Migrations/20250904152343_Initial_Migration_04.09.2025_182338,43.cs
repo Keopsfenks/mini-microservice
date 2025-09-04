@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Catalog.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class mg0 : Migration
+    public partial class Initial_Migration_04092025_18233843 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

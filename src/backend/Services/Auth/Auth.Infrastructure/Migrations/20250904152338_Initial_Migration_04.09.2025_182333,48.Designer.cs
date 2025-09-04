@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Auth.Infrastructure.Migrations
 {
     [DbContext(typeof(AuthDbContext))]
-    [Migration("20250902072830_Initial")]
-    partial class Initial
+    [Migration("20250904152338_Initial_Migration_04.09.2025_182333,48")]
+    partial class Initial_Migration_04092025_18233348
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

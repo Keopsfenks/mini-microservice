@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Catalog.Infrastructure.Migrations
 {
     [DbContext(typeof(CatalogDbContext))]
-    [Migration("20250904113536_mg0")]
-    partial class mg0
+    [Migration("20250904152343_Initial_Migration_04.09.2025_182338,43")]
+    partial class Initial_Migration_04092025_18233843
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
